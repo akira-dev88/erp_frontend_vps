@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Garment ERP - Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span>🧵</span>
+                <h1>Garment ERP/MES</h1>
+            </div>
+            <div class="date-time" id="currentDateTime"></div>
+        </div>
+    </header>
+
+    <nav class="nav">
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="dashboard.html" class="nav-link active">
+                    <span>📊</span> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="orders.html" class="nav-link">
+                    <span>📋</span> Orders
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="bundles.html" class="nav-link">
+                    <span>🔖</span> Bundles
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="quality.html" class="nav-link">
+                    <span>✅</span> Quality
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="reports.html" class="nav-link">
+                    <span>📈</span> Reports
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <!-- Stats Grid -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Total Orders</h3>
+                    <div class="stat-number" id="totalOrders">0</div>
+                </div>
+                <div class="stat-icon">📦</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>In Production</h3>
+                    <div class="stat-number" id="inProduction">0</div>
+                </div>
+                <div class="stat-icon">🏭</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Completed</h3>
+                    <div class="stat-number" id="completedOrders">0</div>
+                </div>
+                <div class="stat-icon">✅</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Today's Output</h3>
+                    <div class="stat-number" id="todayOutput">0</div>
+                </div>
+                <div class="stat-icon">⚡</div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Order Progress</h2>
+                <select id="orderProgressPeriod" class="form-control" style="width: auto;">
+                    <option value="week">Last 7 Days</option>
+                    <option value="month">Last 30 Days</option>
+                </select>
+            </div>
+            <div class="chart-container">
+                <canvas id="orderProgressChart"></canvas>
+            </div>
+        </div>
+
+        <div class="row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Stage Distribution</h2>
+                </div>
+                <div class="chart-container">
+                    <canvas id="stageDistributionChart"></canvas>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Defect Analysis</h2>
+                    <select id="defectPeriod" class="form-control" style="width: auto;">
+                        <option value="week">This Week</option>
+                        <option value="month">This Month</option>
+                    </select>
+                </div>
+                <div class="chart-container">
+                    <canvas id="defectChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Orders -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Recent Orders</h2>
+                <a href="orders.html" class="btn btn-primary">View All</a>
+            </div>
+            <div class="table-container">
+                <table id="recentOrdersTable">
+                    <thead>
+                        <tr>
+                            <th>PO Number</th>
+                            <th>Buyer</th>
+                            <th>Style</th>
+                            <th>Quantity</th>
+                            <th>Progress</th>
+                            <th>Status</th>
+                            <th>Delivery</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentOrdersBody">
+                        <tr>
+                            <td colspan="7" style="text-align: center;">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Active Bundles -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Active Bundles by Stage</h2>
+            </div>
+            <div class="table-container">
+                <table id="bundlesTable">
+                    <thead>
+                        <tr>
+                            <th>Stage</th>
+                            <th>Bundle Count</th>
+                            <th>Total Quantity</th>
+                            <th>Progress</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bundlesBody">
+                        <tr>
+                            <td colspan="4" style="text-align: center;">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

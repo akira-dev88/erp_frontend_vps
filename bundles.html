@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Garment ERP - Bundle Tracking</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span>🧵</span>
+                <h1>Garment ERP/MES</h1>
+            </div>
+            <div class="date-time" id="currentDateTime"></div>
+        </div>
+    </header>
+
+    <nav class="nav">
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="dashboard.html" class="nav-link">
+                    <span>📊</span> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="orders.html" class="nav-link">
+                    <span>📋</span> Orders
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="bundles.html" class="nav-link active">
+                    <span>🔖</span> Bundles
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="quality.html" class="nav-link">
+                    <span>✅</span> Quality
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="reports.html" class="nav-link">
+                    <span>📈</span> Reports
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h1 style="font-size: 1.875rem; font-weight: 600;">Bundle Tracking</h1>
+            <div>
+                <button class="btn btn-primary" onclick="openCreateBundleModal()">
+                    <span>➕</span> Create Bundle
+                </button>
+                <button class="btn" onclick="openScanBundleModal()" style="margin-left: 0.5rem;">
+                    <span>📱</span> Scan Bundle
+                </button>
+            </div>
+        </div>
+
+        <!-- Bundle Search -->
+        <div class="card">
+            <div style="display: flex; gap: 1rem; align-items: flex-end;">
+                <div style="flex: 1;">
+                    <label class="form-label">Search Bundle</label>
+                    <input type="text" id="bundleSearch" class="form-control" placeholder="Enter Bundle ID or Scan QR">
+                </div>
+                <div>
+                    <button class="btn btn-primary" onclick="searchBundle()">Search</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stage Overview -->
+        <div class="stats-grid" id="stageStats">
+            <!-- Dynamically populated -->
+        </div>
+
+        <!-- Bundle Details Card (Hidden by default) -->
+        <div id="bundleDetailsCard" class="card" style="display: none;">
+            <div class="card-header">
+                <h2 class="card-title">Bundle Details</h2>
+                <button class="btn" onclick="hideBundleDetails()">✕</button>
+            </div>
+            <div id="bundleDetailsContent"></div>
+        </div>
+
+        <!-- Active Bundles Table -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Active Bundles</h2>
+                <div style="display: flex; gap: 1rem;">
+                    <select id="stageFilter" class="form-control" style="width: 200px;">
+                        <option value="">All Stages</option>
+                    </select>
+                    <select id="poFilter" class="form-control" style="width: 200px;">
+                        <option value="">All POs</option>
+                    </select>
+                </div>
+            </div>
+            <div class="table-container">
+                <table id="bundlesTable">
+                    <thead>
+                        <tr>
+                            <th>Bundle ID</th>
+                            <th>PO Number</th>
+                            <th>Size</th>
+                            <th>Shade</th>
+                            <th>Quantity</th>
+                            <th>Current Stage</th>
+                            <th>Age (Days)</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bundlesBody">
+                        <tr>
+                            <td colspan="9" style="text-align: center;">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Movement Timeline -->
+        <div class="card" id="timelineCard" style="display: none;">
+            <div class="card-header">
+                <h2 class="card-title">Bundle Movement History</h2>
+            </div>
+            <div class="timeline" id="bundleTimeline"></div>
+        </div>
+    </main>
+
+    <!-- Create Bundle Modal -->
+    <div id="createBundleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create New Bundle</h2>
+                <span class="close" onclick="closeCreateBundleModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="createBundleForm">
+                    <div class="form-group">
+                        <label class="form-label">Purchase Order *</label>
+                        <select id="bundlePO" class="form-control" required>
+                            <option value="">Select PO</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Size *</label>
+                        <select id="bundleSize" class="form-control" required>
+                            <option value="">Select Size</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Shade Code *</label>
+                        <select id="bundleShade" class="form-control" required>
+                            <option value="">Select Shade</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Bundle Quantity *</label>
+                        <input type="number" id="bundleQuantity" class="form-control" min="1" max="50" value="25" required>
+                        <small style="color: #6b7280;">Standard bundle sizes: 25 or 50 pieces</small>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Starting Stage</label>
+                        <select id="bundleStage" class="form-control">
+                            <option value="FABRIC_INWARD">Fabric Inward</option>
+                            <option value="CUTTING">Cutting</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeCreateBundleModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="createBundle()">Create Bundle</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Move Bundle Modal -->
+    <div id="moveBundleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Move Bundle to Next Stage</h2>
+                <span class="close" onclick="closeMoveBundleModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="moveBundleForm">
+                    <div id="stageSpecificFields"></div>
+                    <input type="hidden" id="moveBundleId">
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeMoveBundleModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="moveBundle()">Move to Next Stage</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scan Bundle Modal -->
+    <div id="scanBundleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Scan Bundle QR Code</h2>
+                <span class="close" onclick="closeScanBundleModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div style="text-align: center; padding: 2rem;">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">📱</div>
+                    <p style="margin-bottom: 1rem;">Position QR code in front of camera</p>
+                    <div style="width: 200px; height: 200px; background: #f3f4f6; margin: 0 auto; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                        <span style="color: #6b7280;">Camera Preview</span>
+                    </div>
+                    <div style="margin-top: 1rem;">
+                        <input type="text" id="manualBundleId" class="form-control" placeholder="Or enter Bundle ID manually">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeScanBundleModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="scanBundle()">Scan</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/bundles.js"></script>
+</body>
+</html>

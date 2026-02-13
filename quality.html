@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Garment ERP - Quality Control</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span>🧵</span>
+                <h1>Garment ERP/MES</h1>
+            </div>
+            <div class="date-time" id="currentDateTime"></div>
+        </div>
+    </header>
+
+    <nav class="nav">
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="dashboard.html" class="nav-link">
+                    <span>📊</span> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="orders.html" class="nav-link">
+                    <span>📋</span> Orders
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="bundles.html" class="nav-link">
+                    <span>🔖</span> Bundles
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="quality.html" class="nav-link active">
+                    <span>✅</span> Quality
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="reports.html" class="nav-link">
+                    <span>📈</span> Reports
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h1 style="font-size: 1.875rem; font-weight: 600;">Quality Control</h1>
+            <div>
+                <button class="btn btn-primary" onclick="openFinalInspectionModal()">
+                    <span>🔍</span> Final Inspection
+                </button>
+                <button class="btn" onclick="openMetalDetectionModal()" style="margin-left: 0.5rem;">
+                    <span>🛡️</span> Metal Detection
+                </button>
+            </div>
+        </div>
+
+        <!-- Quality Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Today's Inspections</h3>
+                    <div class="stat-number" id="todayInspections">0</div>
+                </div>
+                <div class="stat-icon">🔍</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Pass Rate</h3>
+                    <div class="stat-number" id="passRate">0%</div>
+                </div>
+                <div class="stat-icon">✅</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Critical Defects</h3>
+                    <div class="stat-number" id="criticalDefects">0</div>
+                </div>
+                <div class="stat-icon">⚠️</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Pending Rework</h3>
+                    <div class="stat-number" id="pendingRework">0</div>
+                </div>
+                <div class="stat-icon">🔄</div>
+            </div>
+        </div>
+
+        <!-- Quality Charts Row -->
+        <div class="row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Defect Analysis</h2>
+                    <select id="defectChartPeriod" class="form-control" style="width: 150px;">
+                        <option value="week">This Week</option>
+                        <option value="month">This Month</option>
+                    </select>
+                </div>
+                <div class="chart-container">
+                    <canvas id="defectAnalysisChart"></canvas>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Defects by Stage</h2>
+                </div>
+                <div class="chart-container">
+                    <canvas id="stageDefectChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- AQL Standards Reference -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">AQL Inspection Standards</h2>
+                <button class="btn" onclick="calculateAQL()">Calculate Sample Size</button>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Lot Size</th>
+                            <th>Sample Size</th>
+                            <th>AQL 1.5 (Accept/Reject)</th>
+                            <th>AQL 2.5 (Accept/Reject)</th>
+                            <th>AQL 4.0 (Accept/Reject)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2 - 8</td>
+                            <td>2</td>
+                            <td>0 / 1</td>
+                            <td>0 / 1</td>
+                            <td>0 / 1</td>
+                        </tr>
+                        <tr>
+                            <td>9 - 15</td>
+                            <td>3</td>
+                            <td>0 / 1</td>
+                            <td>0 / 1</td>
+                            <td>0 / 1</td>
+                        </tr>
+                        <tr>
+                            <td>16 - 25</td>
+                            <td>5</td>
+                            <td>0 / 1</td>
+                            <td>1 / 2</td>
+                            <td>1 / 2</td>
+                        </tr>
+                        <tr>
+                            <td>26 - 50</td>
+                            <td>8</td>
+                            <td>0 / 1</td>
+                            <td>1 / 2</td>
+                            <td>1 / 2</td>
+                        </tr>
+                        <tr>
+                            <td>51 - 90</td>
+                            <td>13</td>
+                            <td>0 / 1</td>
+                            <td>1 / 2</td>
+                            <td>2 / 3</td>
+                        </tr>
+                        <tr>
+                            <td>91 - 150</td>
+                            <td>20</td>
+                            <td>0 / 1</td>
+                            <td>2 / 3</td>
+                            <td>3 / 4</td>
+                        </tr>
+                        <tr>
+                            <td>151 - 280</td>
+                            <td>32</td>
+                            <td>1 / 2</td>
+                            <td>3 / 4</td>
+                            <td>5 / 6</td>
+                        </tr>
+                        <tr>
+                            <td>281 - 500</td>
+                            <td>50</td>
+                            <td>1 / 2</td>
+                            <td>5 / 6</td>
+                            <td>7 / 8</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Recent Inspections -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Recent Inspections</h2>
+            </div>
+            <div class="table-container">
+                <table id="inspectionsTable">
+                    <thead>
+                        <tr>
+                            <th>Bundle ID</th>
+                            <th>Inspection Type</th>
+                            <th>Inspector</th>
+                            <th>Result</th>
+                            <th>Defects</th>
+                            <th>Date/Time</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inspectionsBody">
+                        <tr>
+                            <td colspan="7" style="text-align: center;">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Rework Queue -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Rework Queue</h2>
+            </div>
+            <div class="table-container">
+                <table id="reworkTable">
+                    <thead>
+                        <tr>
+                            <th>Bundle ID</th>
+                            <th>Defect Type</th>
+                            <th>Severity</th>
+                            <th>Description</th>
+                            <th>Reported By</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reworkBody">
+                        <tr>
+                            <td colspan="7" style="text-align: center;">No rework items</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Final Inspection Modal -->
+    <div id="finalInspectionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Final Inspection (AQL)</h2>
+                <span class="close" onclick="closeFinalInspectionModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="finalInspectionForm">
+                    <div class="form-group">
+                        <label class="form-label">Bundle ID *</label>
+                        <input type="text" id="inspectionBundleId" class="form-control" required placeholder="Enter Bundle ID">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Lot Size</label>
+                        <input type="number" id="lotSize" class="form-control" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Sample Size *</label>
+                        <input type="number" id="sampleSize" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">AQL Level *</label>
+                        <select id="aqlLevel" class="form-control" required>
+                            <option value="1.0">1.0%</option>
+                            <option value="1.5" selected>1.5%</option>
+                            <option value="2.5">2.5%</option>
+                            <option value="4.0">4.0%</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Defects Found *</label>
+                        <input type="number" id="defectsFound" class="form-control" min="0" value="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Defect Classification</label>
+                        <select id="defectClassification" class="form-control">
+                            <option value="CRITICAL">Critical</option>
+                            <option value="MAJOR">Major</option>
+                            <option value="MINOR">Minor</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Inspector ID</label>
+                        <input type="text" id="inspectorId" class="form-control" value="INSP-001">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Remarks</label>
+                        <textarea id="inspectionRemarks" class="form-control" rows="2"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeFinalInspectionModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="submitFinalInspection()">Submit Inspection</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Metal Detection Modal -->
+    <div id="metalDetectionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Metal Detection</h2>
+                <span class="close" onclick="closeMetalDetectionModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="metalDetectionForm">
+                    <div class="form-group">
+                        <label class="form-label">Bundle ID *</label>
+                        <input type="text" id="metalBundleId" class="form-control" required placeholder="Enter Bundle ID">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Needle Detector Reading *</label>
+                        <input type="number" id="detectorReading" class="form-control" step="0.1" value="0.0" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-check">
+                            <input type="checkbox" id="hourlyTestPassed" checked>
+                            <label>Hourly Sensitivity Test Passed</label>
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-check">
+                            <input type="checkbox" id="metalDetected">
+                            <label style="color: #ef4444;">Metal Detected</label>
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Operator ID</label>
+                        <input type="text" id="metalOperatorId" class="form-control" value="QC-001">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeMetalDetectionModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="submitMetalDetection()">Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AQL Calculator Modal -->
+    <div id="aqlCalculatorModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>AQL Sample Size Calculator</h2>
+                <span class="close" onclick="closeAQLCalculatorModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Lot Size</label>
+                    <input type="number" id="calcLotSize" class="form-control" min="1">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Inspection Level</label>
+                    <select id="calcInspectionLevel" class="form-control">
+                        <option value="I">Level I (Reduced)</option>
+                        <option value="II" selected>Level II (Normal)</option>
+                        <option value="III">Level III (Tightened)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">AQL</label>
+                    <select id="calcAQL" class="form-control">
+                        <option value="1.0">1.0%</option>
+                        <option value="1.5" selected>1.5%</option>
+                        <option value="2.5">2.5%</option>
+                        <option value="4.0">4.0%</option>
+                    </select>
+                </div>
+                <div id="aqlResult" style="margin-top: 1rem; padding: 1rem; background: #f3f4f6; border-radius: 8px;">
+                    <p><strong>Sample Size:</strong> <span id="calcSampleSize">-</span></p>
+                    <p><strong>Acceptance Number:</strong> <span id="calcAccept">-</span></p>
+                    <p><strong>Rejection Number:</strong> <span id="calcReject">-</span></p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeAQLCalculatorModal()">Close</button>
+                <button class="btn btn-primary" onclick="calculateAQLSample()">Calculate</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/quality.js"></script>
+</body>
+</html>

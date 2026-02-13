@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Garment ERP - Orders</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span>🧵</span>
+                <h1>Garment ERP/MES</h1>
+            </div>
+            <div class="date-time" id="currentDateTime"></div>
+        </div>
+    </header>
+
+    <nav class="nav">
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="dashboard.html" class="nav-link">
+                    <span>📊</span> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="orders.html" class="nav-link active">
+                    <span>📋</span> Orders
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="bundles.html" class="nav-link">
+                    <span>🔖</span> Bundles
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="quality.html" class="nav-link">
+                    <span>✅</span> Quality
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="reports.html" class="nav-link">
+                    <span>📈</span> Reports
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h1 style="font-size: 1.875rem; font-weight: 600;">Orders Management</h1>
+            <button class="btn btn-primary" onclick="openCreateOrderModal()">
+                <span>➕</span> Create New Order
+            </button>
+        </div>
+
+        <!-- Filters -->
+        <div class="card">
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 200px;">
+                    <label class="form-label">Status</label>
+                    <select id="statusFilter" class="form-control">
+                        <option value="">All Status</option>
+                        <option value="PENDING">Pending</option>
+                        <option value="APPROVED">Approved</option>
+                        <option value="IN_PRODUCTION">In Production</option>
+                        <option value="COMPLETED">Completed</option>
+                        <option value="SHIPPED">Shipped</option>
+                    </select>
+                </div>
+                <div style="flex: 1; min-width: 200px;">
+                    <label class="form-label">Buyer</label>
+                    <select id="buyerFilter" class="form-control">
+                        <option value="">All Buyers</option>
+                    </select>
+                </div>
+                <div style="flex: 1; min-width: 200px;">
+                    <label class="form-label">Date Range</label>
+                    <input type="date" id="dateFilter" class="form-control">
+                </div>
+                <div style="display: flex; align-items: flex-end;">
+                    <button class="btn btn-primary" onclick="applyFilters()">Apply Filters</button>
+                    <button class="btn" onclick="clearFilters()" style="margin-left: 0.5rem;">Clear</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders Table -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Purchase Orders</h2>
+                <span id="orderCount" style="color: #6b7280;"></span>
+            </div>
+            <div class="table-container">
+                <table id="ordersTable">
+                    <thead>
+                        <tr>
+                            <th>PO Number</th>
+                            <th>Buyer</th>
+                            <th>Style</th>
+                            <th>Order Date</th>
+                            <th>Delivery Date</th>
+                            <th>Quantity</th>
+                            <th>Produced</th>
+                            <th>Progress</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersBody">
+                        <tr>
+                            <td colspan="10" style="text-align: center;">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Create Order Modal -->
+    <div id="createOrderModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create New Order</h2>
+                <span class="close" onclick="closeCreateOrderModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="createOrderForm">
+                    <div class="form-group">
+                        <label class="form-label">PO Number *</label>
+                        <input type="text" id="poNumber" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Buyer *</label>
+                        <select id="buyerId" class="form-control" required>
+                            <option value="">Select Buyer</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Style *</label>
+                        <select id="styleId" class="form-control" required>
+                            <option value="">Select Style</option>
+                        </select>
+                    </div>
+                    <div class="row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">Order Date *</label>
+                            <input type="date" id="orderDate" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Delivery Date *</label>
+                            <input type="date" id="deliveryDate" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Order Quantity *</label>
+                        <input type="number" id="orderQuantity" class="form-control" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">AQL Level</label>
+                        <input type="number" id="aqlLevel" class="form-control" value="1.5" step="0.1" min="0" max="10">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeCreateOrderModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="createOrder()">Create Order</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/orders.js"></script>
+</body>
+</html>
