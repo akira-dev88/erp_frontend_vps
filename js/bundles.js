@@ -1,6 +1,7 @@
 // frontend/js/bundles.js
 let currentBundleId = null;
 let stageFilterOptions = [];
+let sizeMap = new Map(); // Store size value to ID mapping
 
 // Initialize bundles page
 async function initBundlesPage() {
@@ -42,29 +43,47 @@ async function loadFilterOptions() {
                 orders.data.map(o => `<option value="${o.id}">${o.po_number}</option>`).join('');
         }
 
-        // Load sizes - try API first, fallback to hardcoded
+        // Load sizes from API
         try {
-            const sizeResponse = await API.request('/size-scales/default');
+            const sizeResponse = await API.getDefaultSizeScale();
             const sizeSelect = document.getElementById('bundleSize');
+
             if (sizeResponse.data && sizeResponse.data.length > 0) {
+                // Store size mapping
+                sizeResponse.data.forEach(s => {
+                    sizeMap.set(s.size_value, s.id);
+                });
+
                 sizeSelect.innerHTML = '<option value="">Select Size</option>' +
-                    sizeResponse.data.map(s => `<option value="${s.id}">${s.size_value}</option>`).join('');
+                    sizeResponse.data.map(s => `<option value="${s.size_value}">${s.size_value}</option>`).join('');
             } else {
-                // Fallback to hardcoded sizes
+                // Fallback to hardcoded sizes with assumed IDs
+                sizeMap.set('S', 1);
+                sizeMap.set('M', 2);
+                sizeMap.set('L', 3);
+                sizeMap.set('XL', 4);
+
                 sizeSelect.innerHTML = '<option value="">Select Size</option>' +
                     ['S', 'M', 'L', 'XL'].map(s => `<option value="${s}">${s}</option>`).join('');
             }
         } catch (error) {
             console.log('Size API not available, using fallback');
+            // Fallback to hardcoded sizes with assumed IDs
+            sizeMap.set('S', 1);
+            sizeMap.set('M', 2);
+            sizeMap.set('L', 3);
+            sizeMap.set('XL', 4);
+
             const sizeSelect = document.getElementById('bundleSize');
             sizeSelect.innerHTML = '<option value="">Select Size</option>' +
                 ['S', 'M', 'L', 'XL'].map(s => `<option value="${s}">${s}</option>`).join('');
         }
 
-        // Load shades - try API first, fallback to hardcoded
+        // Load shades
         try {
-            const shadesResponse = await API.request('/shade-codes');
+            const shadesResponse = await API.getShadeCodes();
             const shadeSelect = document.getElementById('bundleShade');
+
             if (shadesResponse.data && shadesResponse.data.length > 0) {
                 shadeSelect.innerHTML = '<option value="">Select Shade</option>' +
                     shadesResponse.data.map(s => `<option value="${s.shade_code}">${s.shade_name}</option>`).join('');
@@ -132,62 +151,67 @@ async function loadStageStats() {
 
 // Load active bundles
 async function loadActiveBundles() {
-    let bundles = [];
+    try {
+        let bundles = [];
 
-    // Get stage filter
-    const stageCode = document.getElementById('stageFilter').value;
-    const poId = document.getElementById('poFilter').value;
+        // Get stage filter
+        const stageCode = document.getElementById('stageFilter').value;
+        const poId = document.getElementById('poFilter').value;
 
-    if (stageCode) {
-        const data = await API.getBundlesAtStage(stageCode);
-        bundles = data.data || [];
-    } else {
-        // Load from all stages
-        const stagePromises = stageFilterOptions.map(s =>
-            API.getBundlesAtStage(s.stage_code).catch(() => ({ data: [] }))
-        );
-        const results = await Promise.all(stagePromises);
-        bundles = results.flatMap(r => r.data || []);
+        if (stageCode) {
+            const data = await API.getBundlesAtStage(stageCode);
+            bundles = data.data || [];
+        } else {
+            // Load from all stages
+            const stagePromises = stageFilterOptions.map(s =>
+                API.getBundlesAtStage(s.stage_code).catch(() => ({ data: [] }))
+            );
+            const results = await Promise.all(stagePromises);
+            bundles = results.flatMap(r => r.data || []);
+        }
+
+        // Filter by PO if selected
+        if (poId) {
+            bundles = bundles.filter(b => b.po_id == poId);
+        }
+
+        const tbody = document.getElementById('bundlesBody');
+
+        if (!bundles || bundles.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="9" style="text-align: center;">No active bundles found</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = bundles.map(bundle => `
+            <tr>
+                <td><strong>${bundle.bundle_id}</strong></td>
+                <td>${bundle.po_number || 'N/A'}</td>
+                <td>${bundle.size_value || bundle.size || 'N/A'}</td>
+                <td>${bundle.shade_code || 'N/A'}</td>
+                <td>${bundle.bundle_quantity || 0}</td>
+                <td>
+                    <span class="badge badge-info">${bundle.current_stage || bundle.stage_name || 'N/A'}</span>
+                </td>
+                <td>${bundle.age_days ? Math.round(bundle.age_days) : 0}</td>
+                <td>
+                    <span class="badge badge-${bundle.status === 'ACTIVE' ? 'success' : 'warning'}">
+                        ${bundle.status || 'ACTIVE'}
+                    </span>
+                </td>
+                <td>
+                    <button class="btn btn-sm" onclick="viewBundleDetails('${bundle.bundle_id}')" style="padding: 0.25rem 0.5rem;" title="View Details">
+                        👁️
+                    </button>
+                    <button class="btn btn-sm btn-primary" onclick="openMoveBundleModal('${bundle.bundle_id}')" style="padding: 0.25rem 0.5rem;" title="Move to Next Stage">
+                        ➡️
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+    } catch (error) {
+        console.error('Error loading active bundles:', error);
+        showError('Failed to load bundles');
     }
-
-    // Filter by PO if selected
-    if (poId) {
-        bundles = bundles.filter(b => b.po_id == poId);
-    }
-
-    const tbody = document.getElementById('bundlesBody');
-
-    if (!bundles || bundles.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="9" style="text-align: center;">No active bundles found</td></tr>';
-        return;
-    }
-
-    tbody.innerHTML = bundles.map(bundle => `
-        <tr>
-            <td><strong>${bundle.bundle_id}</strong></td>
-            <td>${bundle.po_number || 'N/A'}</td>
-            <td>${bundle.size_value || bundle.size || 'N/A'}</td>
-            <td>${bundle.shade_code || 'N/A'}</td>
-            <td>${bundle.bundle_quantity || 0}</td>
-            <td>
-                <span class="badge badge-info">${bundle.current_stage || bundle.stage_name || 'N/A'}</span>
-            </td>
-            <td>${bundle.age_days ? Math.round(bundle.age_days) : 0}</td>
-            <td>
-                <span class="badge badge-${bundle.status === 'ACTIVE' ? 'success' : 'warning'}">
-                    ${bundle.status || 'ACTIVE'}
-                </span>
-            </td>
-            <td>
-                <button class="btn btn-sm" onclick="viewBundleDetails('${bundle.bundle_id}')" style="padding: 0.25rem 0.5rem;">
-                    👁️
-                </button>
-                <button class="btn btn-sm btn-primary" onclick="openMoveBundleModal('${bundle.bundle_id}')" style="padding: 0.25rem 0.5rem;">
-                    ➡️
-                </button>
-            </td>
-        </tr>
-    `).join('');
 }
 
 // Filter by stage
@@ -248,7 +272,7 @@ async function viewBundleDetails(bundleId) {
                     <p><span class="badge badge-success">${bundle.status}</span></p>
                 </div>
             </div>
-            <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+            <div style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
                 <button class="btn btn-primary" onclick="openMoveBundleModal('${bundle.bundle_id}')">
                     ➡️ Move to Next Stage
                 </button>
@@ -316,38 +340,80 @@ function hideBundleDetails() {
 
 // Open create bundle modal
 function openCreateBundleModal() {
-    document.getElementById('createBundleModal').classList.add('active');
+    const modal = document.getElementById('createBundleModal');
+    if (modal) {
+        modal.classList.add('active');
+    }
 }
 
 // Close create bundle modal
 function closeCreateBundleModal() {
-    document.getElementById('createBundleModal').classList.remove('active');
-    document.getElementById('createBundleForm').reset();
+    const modal = document.getElementById('createBundleModal');
+    if (modal) {
+        modal.classList.remove('active');
+        document.getElementById('createBundleForm').reset();
+    }
 }
 
 // Create bundle
 async function createBundle() {
     try {
-        const bundleData = {
-            po_id: parseInt(document.getElementById('bundlePO').value),
-            size_id: document.getElementById('bundleSize').value,
-            shade_code: document.getElementById('bundleShade').value,
-            bundle_quantity: parseInt(document.getElementById('bundleQuantity').value),
-            current_stage_code: document.getElementById('bundleStage').value
-        };
+        // Get form values
+        const poId = document.getElementById('bundlePO').value;
+        const sizeValue = document.getElementById('bundleSize').value;
+        const shadeCode = document.getElementById('bundleShade').value;
+        const bundleQuantity = document.getElementById('bundleQuantity').value;
+        const currentStage = document.getElementById('bundleStage').value;
 
-        // Validate
-        if (!bundleData.po_id || !bundleData.size_id || !bundleData.shade_code || !bundleData.bundle_quantity) {
+        // Validate form
+        if (!poId || !sizeValue || !shadeCode || !bundleQuantity) {
             alert('Please fill all required fields');
             return;
         }
 
-        await API.createBundle(bundleData);
+        // Get size ID from map
+        const sizeId = sizeMap.get(sizeValue);
+        if (!sizeId) {
+            alert('Invalid size selected');
+            return;
+        }
 
-        alert('Bundle created successfully!');
-        closeCreateBundleModal();
-        loadActiveBundles();
-        loadStageStats();
+        // Validate bundle quantity (should be 25 or 50)
+        const qty = parseInt(bundleQuantity);
+        if (qty !== 25 && qty !== 50) {
+            alert('Bundle quantity must be either 25 or 50 pieces (standard bundle sizes)');
+            return;
+        }
+
+        // Get style ID from selected PO
+        const orders = await API.getOrders();
+        const selectedOrder = orders.data.find(o => o.id == poId);
+        if (!selectedOrder) {
+            alert('Selected PO not found');
+            return;
+        }
+
+        const bundleData = {
+            po_id: parseInt(poId),
+            style_id: selectedOrder.style_id,
+            size_id: sizeId,
+            shade_code: shadeCode,
+            bundle_quantity: qty,
+            current_stage_code: currentStage || 'FABRIC_INWARD'
+        };
+
+        console.log('Creating bundle with data:', bundleData);
+
+        const response = await API.createBundle(bundleData);
+
+        if (response.success) {
+            alert('Bundle created successfully!');
+            closeCreateBundleModal();
+            loadActiveBundles();
+            loadStageStats();
+        } else {
+            alert('Failed to create bundle: ' + (response.message || 'Unknown error'));
+        }
 
     } catch (error) {
         console.error('Failed to create bundle:', error);
@@ -550,6 +616,11 @@ function scanBundle() {
     }
 }
 
+// Open rework modal
+function openReworkModal(bundleId) {
+    alert('Rework functionality will be implemented soon');
+}
+
 // Print bundle label
 function printBundleLabel(bundleId) {
     // Create a new window for printing
@@ -618,11 +689,21 @@ document.addEventListener('DOMContentLoaded', () => {
     initBundlesPage();
 
     // Filter change listeners
-    document.getElementById('stageFilter').addEventListener('change', loadActiveBundles);
-    document.getElementById('poFilter').addEventListener('change', loadActiveBundles);
+    const stageFilter = document.getElementById('stageFilter');
+    const poFilter = document.getElementById('poFilter');
+
+    if (stageFilter) {
+        stageFilter.addEventListener('change', loadActiveBundles);
+    }
+    if (poFilter) {
+        poFilter.addEventListener('change', loadActiveBundles);
+    }
 
     // Search on enter
-    document.getElementById('bundleSearch').addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') searchBundle();
-    });
+    const bundleSearch = document.getElementById('bundleSearch');
+    if (bundleSearch) {
+        bundleSearch.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') searchBundle();
+        });
+    }
 });

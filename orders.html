@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Garment ERP - Orders</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body>
     <header class="header">
         <div class="header-content">
@@ -126,10 +128,10 @@
                 <span class="close" onclick="closeCreateOrderModal()">&times;</span>
             </div>
             <div class="modal-body">
-                <form id="createOrderForm">
+                <form id="createOrderForm" onsubmit="event.preventDefault();">
                     <div class="form-group">
                         <label class="form-label">PO Number *</label>
-                        <input type="text" id="poNumber" class="form-control" required>
+                        <input type="text" id="poNumber" class="form-control" placeholder="e.g., PO-2024-001" required>
                     </div>
                     <div class="form-group">
                         <label class="form-label">Buyer *</label>
@@ -155,11 +157,13 @@
                     </div>
                     <div class="form-group">
                         <label class="form-label">Order Quantity *</label>
-                        <input type="number" id="orderQuantity" class="form-control" min="1" required>
+                        <input type="number" id="orderQuantity" class="form-control" min="1" placeholder="e.g., 1000"
+                            required>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">AQL Level</label>
+                        <label class="form-label">AQL Level (%)</label>
                         <input type="number" id="aqlLevel" class="form-control" value="1.5" step="0.1" min="0" max="10">
+                        <small style="color: #6b7280;">Acceptable Quality Level (default: 1.5%)</small>
                     </div>
                 </form>
             </div>
@@ -173,4 +177,5 @@
     <script src="js/api.js"></script>
     <script src="js/orders.js"></script>
 </body>
+
 </html>

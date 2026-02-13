@@ -178,6 +178,10 @@ class GarmentAPI {
     async getDefaultSizeScale() {
         return this.request('/size-scales/default');
     }
+
+    async getSizeIdByValue(sizeValue) {
+        return this.request(`/size-scales/size/${sizeValue}`);
+    }
 }
 
 const API = new GarmentAPI();
