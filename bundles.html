@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Garment ERP - Bundle Tracking</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body>
     <header class="header">
         <div class="header-content">
@@ -25,12 +27,37 @@
                 </a>
             </li>
             <li class="nav-item">
+                <a href="buyers.html" class="nav-link">
+                    <span>🏢</span> Buyers
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="styles.html" class="nav-link">
+                    <span>👕</span> Styles
+                </a>
+            </li>
+            <li class="nav-item">
                 <a href="orders.html" class="nav-link">
                     <span>📋</span> Orders
                 </a>
             </li>
             <li class="nav-item">
-                <a href="bundles.html" class="nav-link active">
+                <a href="fabric.html" class="nav-link">
+                    <span>🧶</span> Fabric
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="cutting.html" class="nav-link">
+                    <span>✂️</span> Cutting
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="sewing.html" class="nav-link">
+                    <span>🪡</span> Sewing
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="bundles.html" class="nav-link">
                     <span>🔖</span> Bundles
                 </a>
             </li>
@@ -40,8 +67,13 @@
                 </a>
             </li>
             <li class="nav-item">
-                <a href="reports.html" class="nav-link">
-                    <span>📈</span> Reports
+                <a href="packing.html" class="nav-link">
+                    <span>📦</span> Packing
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="dispatch.html" class="nav-link active">
+                    <span>🚚</span> Dispatch
                 </a>
             </li>
         </ul>
@@ -162,7 +194,8 @@
                     </div>
                     <div class="form-group">
                         <label class="form-label">Bundle Quantity *</label>
-                        <input type="number" id="bundleQuantity" class="form-control" min="1" max="50" value="25" required>
+                        <input type="number" id="bundleQuantity" class="form-control" min="1" max="50" value="25"
+                            required>
                         <small style="color: #6b7280;">Standard bundle sizes: 25 or 50 pieces</small>
                     </div>
                     <div class="form-group">
@@ -212,11 +245,13 @@
                 <div style="text-align: center; padding: 2rem;">
                     <div style="font-size: 4rem; margin-bottom: 1rem;">📱</div>
                     <p style="margin-bottom: 1rem;">Position QR code in front of camera</p>
-                    <div style="width: 200px; height: 200px; background: #f3f4f6; margin: 0 auto; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                    <div
+                        style="width: 200px; height: 200px; background: #f3f4f6; margin: 0 auto; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
                         <span style="color: #6b7280;">Camera Preview</span>
                     </div>
                     <div style="margin-top: 1rem;">
-                        <input type="text" id="manualBundleId" class="form-control" placeholder="Or enter Bundle ID manually">
+                        <input type="text" id="manualBundleId" class="form-control"
+                            placeholder="Or enter Bundle ID manually">
                     </div>
                 </div>
             </div>
@@ -230,4 +265,5 @@
     <script src="js/api.js"></script>
     <script src="js/bundles.js"></script>
 </body>
+
 </html>

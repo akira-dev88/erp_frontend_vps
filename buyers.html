@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Garment ERP - Buyers</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span>🧵</span>
+                <h1>Garment ERP/MES</h1>
+            </div>
+            <div class="date-time" id="currentDateTime"></div>
+        </div>
+    </header>
+
+    <nav class="nav">
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="dashboard.html" class="nav-link">
+                    <span>📊</span> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="buyers.html" class="nav-link">
+                    <span>🏢</span> Buyers
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="styles.html" class="nav-link">
+                    <span>👕</span> Styles
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="orders.html" class="nav-link">
+                    <span>📋</span> Orders
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="fabric.html" class="nav-link">
+                    <span>🧶</span> Fabric
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="cutting.html" class="nav-link">
+                    <span>✂️</span> Cutting
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="sewing.html" class="nav-link">
+                    <span>🪡</span> Sewing
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="bundles.html" class="nav-link">
+                    <span>🔖</span> Bundles
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="quality.html" class="nav-link">
+                    <span>✅</span> Quality
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="packing.html" class="nav-link">
+                    <span>📦</span> Packing
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="dispatch.html" class="nav-link active">
+                    <span>🚚</span> Dispatch
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h1 style="font-size: 1.875rem; font-weight: 600;">Buyer Management</h1>
+            <button class="btn btn-primary" onclick="openCreateBuyerModal()">
+                <span>➕</span> Add New Buyer
+            </button>
+        </div>
+
+        <!-- Buyers Table -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">All Buyers</h2>
+                <span id="buyerCount" style="color: #6b7280;"></span>
+            </div>
+            <div class="table-container">
+                <table id="buyersTable">
+                    <thead>
+                        <tr>
+                            <th>Buyer Code</th>
+                            <th>Buyer Name</th>
+                            <th>Country</th>
+                            <th>Contact Person</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>AQL Standard</th>
+                            <th>Payment Terms</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="buyersBody">
+                        <tr>
+                            <td colspan="10" style="text-align: center;">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Create Buyer Modal -->
+    <div id="createBuyerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Buyer</h2>
+                <span class="close" onclick="closeCreateBuyerModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="createBuyerForm" onsubmit="event.preventDefault();">
+                    <div class="form-group">
+                        <label class="form-label">Buyer Code *</label>
+                        <input type="text" id="buyerCode" class="form-control" placeholder="e.g., ZARA01" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Buyer Name *</label>
+                        <input type="text" id="buyerName" class="form-control" placeholder="e.g., ZARA Clothing"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Country</label>
+                        <input type="text" id="buyerCountry" class="form-control" placeholder="e.g., Spain">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Contact Person</label>
+                        <input type="text" id="contactPerson" class="form-control" placeholder="e.g., John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" id="buyerEmail" class="form-control" placeholder="contact@buyer.com">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phone</label>
+                        <input type="text" id="buyerPhone" class="form-control" placeholder="+34 123 456 789">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Payment Terms</label>
+                        <select id="paymentTerms" class="form-control">
+                            <option value="LC">LC (Letter of Credit)</option>
+                            <option value="TT">TT (Telegraphic Transfer)</option>
+                            <option value="CAD">CAD (Cash Against Documents)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">AQL Standard (%)</label>
+                        <input type="number" id="buyerAQL" class="form-control" value="1.5" step="0.1" min="0" max="10">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeCreateBuyerModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="createBuyer()">Create Buyer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Buyer Modal -->
+    <div id="editBuyerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Buyer</h2>
+                <span class="close" onclick="closeEditBuyerModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="editBuyerForm" onsubmit="event.preventDefault();">
+                    <input type="hidden" id="editBuyerId">
+                    <div class="form-group">
+                        <label class="form-label">Buyer Code *</label>
+                        <input type="text" id="editBuyerCode" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Buyer Name *</label>
+                        <input type="text" id="editBuyerName" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Country</label>
+                        <input type="text" id="editBuyerCountry" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Contact Person</label>
+                        <input type="text" id="editContactPerson" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" id="editBuyerEmail" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phone</label>
+                        <input type="text" id="editBuyerPhone" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Payment Terms</label>
+                        <select id="editPaymentTerms" class="form-control">
+                            <option value="LC">LC (Letter of Credit)</option>
+                            <option value="TT">TT (Telegraphic Transfer)</option>
+                            <option value="CAD">CAD (Cash Against Documents)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">AQL Standard (%)</label>
+                        <input type="number" id="editBuyerAQL" class="form-control" step="0.1" min="0" max="10">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <select id="editBuyerStatus" class="form-control">
+                            <option value="ACTIVE">Active</option>
+                            <option value="INACTIVE">Inactive</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeEditBuyerModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="updateBuyer()">Update Buyer</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/buyers.js"></script>
+</body>
+
+</html>

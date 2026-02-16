@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Garment ERP - Dispatch</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span>🧵</span>
+                <h1>Garment ERP/MES</h1>
+            </div>
+            <div class="date-time" id="currentDateTime"></div>
+        </div>
+    </header>
+
+    <nav class="nav">
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="dashboard.html" class="nav-link">
+                    <span>📊</span> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="buyers.html" class="nav-link">
+                    <span>🏢</span> Buyers
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="styles.html" class="nav-link">
+                    <span>👕</span> Styles
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="orders.html" class="nav-link">
+                    <span>📋</span> Orders
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="fabric.html" class="nav-link">
+                    <span>🧶</span> Fabric
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="cutting.html" class="nav-link">
+                    <span>✂️</span> Cutting
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="sewing.html" class="nav-link">
+                    <span>🪡</span> Sewing
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="bundles.html" class="nav-link">
+                    <span>🔖</span> Bundles
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="quality.html" class="nav-link">
+                    <span>✅</span> Quality
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="packing.html" class="nav-link">
+                    <span>📦</span> Packing
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="dispatch.html" class="nav-link active">
+                    <span>🚚</span> Dispatch
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h1 style="font-size: 1.875rem; font-weight: 600;">Dispatch Management</h1>
+            <button class="btn btn-primary" onclick="openDespatchModal()">
+                <span>🚚</span> Create Despatch
+            </button>
+        </div>
+
+        <!-- Dispatch Stats -->
+        <div class="stats-grid" id="dispatchStats">
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Despatches Today</h3>
+                    <div class="stat-number" id="despatchesToday">0</div>
+                </div>
+                <div class="stat-icon">🚚</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Orders Dispatched</h3>
+                    <div class="stat-number" id="ordersDispatched">0</div>
+                </div>
+                <div class="stat-icon">📦</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Cartons Shipped</h3>
+                    <div class="stat-number" id="cartonsShipped">0</div>
+                </div>
+                <div class="stat-icon">📋</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Pending Despatch</h3>
+                    <div class="stat-number" id="pendingDespatch">0</div>
+                </div>
+                <div class="stat-icon">⏳</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+            <button class="btn btn-primary" onclick="switchTab('despatches')" id="tabDespatchesBtn">Despatches</button>
+            <button class="btn" onclick="switchTab('tracking')" id="tabTrackingBtn">Shipment Tracking</button>
+            <button class="btn" onclick="switchTab('pending')" id="tabPendingBtn">Pending Orders</button>
+        </div>
+
+        <!-- Despatches Tab -->
+        <div id="despatchesTab" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Despatch Records</h2>
+                    <span id="despatchesCount" style="color: #6b7280;"></span>
+                </div>
+                <div class="table-container">
+                    <table id="despatchesTable">
+                        <thead>
+                            <tr>
+                                <th>Despatch ID</th>
+                                <th>PO Number</th>
+                                <th>E-way Bill</th>
+                                <th>Vehicle No</th>
+                                <th>LR No</th>
+                                <th>Cartons</th>
+                                <th>Transport</th>
+                                <th>Dispatch Time</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="despatchesBody">
+                            <tr>
+                                <td colspan="10" style="text-align: center;">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tracking Tab -->
+        <div id="trackingTab" class="tab-content" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Shipment Tracking</h2>
+                </div>
+                <div class="table-container">
+                    <table id="trackingTable">
+                        <thead>
+                            <tr>
+                                <th>Despatch ID</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                                <th>Update Time</th>
+                                <th>Remarks</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trackingBody">
+                            <tr>
+                                <td colspan="5" style="text-align: center;">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Orders Tab -->
+        <div id="pendingTab" class="tab-content" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Orders Ready for Dispatch</h2>
+                    <span id="pendingCount" style="color: #6b7280;"></span>
+                </div>
+                <div class="table-container">
+                    <table id="pendingTable">
+                        <thead>
+                            <tr>
+                                <th>PO Number</th>
+                                <th>Buyer</th>
+                                <th>Cartons Ready</th>
+                                <th>Total Quantity</th>
+                                <th>Delivery Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pendingBody">
+                            <tr>
+                                <td colspan="6" style="text-align: center;">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Create Despatch Modal -->
+    <div id="despatchModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create Despatch</h2>
+                <span class="close" onclick="closeDespatchModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="despatchForm" onsubmit="event.preventDefault();">
+                    <div class="form-group">
+                        <label class="form-label">PO Number *</label>
+                        <select id="despatchPO" class="form-control" required>
+                            <option value="">Select PO</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Cartons *</label>
+                        <select id="despatchCartons" class="form-control" multiple size="5" required>
+                            <option value="">Select Cartons</option>
+                        </select>
+                        <small>Hold Ctrl/Cmd to select multiple cartons</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">E-way Bill No *</label>
+                        <input type="text" id="ewayBill" class="form-control" placeholder="e.g., EWB-2024-001" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Vehicle No *</label>
+                        <input type="text" id="vehicleNo" class="form-control" placeholder="e.g., MH01AB1234" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Seal No *</label>
+                        <input type="text" id="sealNo" class="form-control" placeholder="e.g., SEAL-001" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">LR No *</label>
+                        <input type="text" id="lrNo" class="form-control" placeholder="e.g., LR-2024-001" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Transport Name</label>
+                        <input type="text" id="transportName" class="form-control" placeholder="e.g., ABC Transport">
+                    </div>
+
+                    <div class="row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">Driver Name</label>
+                            <input type="text" id="driverName" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Driver Phone</label>
+                            <input type="text" id="driverPhone" class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-check">
+                            <input type="checkbox" id="paymentTermsMet" checked>
+                            <label>Payment/LC Terms Met</label>
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Dispatched By</label>
+                        <input type="text" id="dispatchedBy" class="form-control" value="DISP-001">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeDespatchModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="createDespatch()">Create Despatch</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Tracking Modal -->
+    <div id="trackingModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Tracking Update</h2>
+                <span class="close" onclick="closeTrackingModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="trackingForm" onsubmit="event.preventDefault();">
+                    <input type="hidden" id="trackingDespatchId">
+
+                    <div class="form-group">
+                        <label class="form-label">Location *</label>
+                        <input type="text" id="trackingLocation" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Status *</label>
+                        <select id="trackingStatus" class="form-control" required>
+                            <option value="">Select Status</option>
+                            <option value="PICKED_UP">Picked Up</option>
+                            <option value="IN_TRANSIT">In Transit</option>
+                            <option value="ARRIVED_HUB">Arrived at Hub</option>
+                            <option value="OUT_FOR_DELIVERY">Out for Delivery</option>
+                            <option value="DELIVERED">Delivered</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Remarks</label>
+                        <textarea id="trackingRemarks" class="form-control" rows="2"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeTrackingModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="addTrackingUpdate()">Add Update</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Despatch Modal -->
+    <div id="viewDespatchModal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h2>Despatch Details</h2>
+                <span class="close" onclick="closeViewDespatchModal()">&times;</span>
+            </div>
+            <div class="modal-body" id="despatchDetailsContent">
+                <!-- Content will be populated dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeViewDespatchModal()">Close</button>
+                <button class="btn btn-primary" onclick="printDespatch()">🖨️ Print</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/dispatch.js"></script>
+</body>
+
+</html>

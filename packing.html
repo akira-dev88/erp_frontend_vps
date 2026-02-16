@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Garment ERP - Packing</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span>🧵</span>
+                <h1>Garment ERP/MES</h1>
+            </div>
+            <div class="date-time" id="currentDateTime"></div>
+        </div>
+    </header>
+
+    <nav class="nav">
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="dashboard.html" class="nav-link">
+                    <span>📊</span> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="buyers.html" class="nav-link">
+                    <span>🏢</span> Buyers
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="styles.html" class="nav-link">
+                    <span>👕</span> Styles
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="orders.html" class="nav-link">
+                    <span>📋</span> Orders
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="fabric.html" class="nav-link">
+                    <span>🧶</span> Fabric
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="cutting.html" class="nav-link">
+                    <span>✂️</span> Cutting
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="sewing.html" class="nav-link">
+                    <span>🪡</span> Sewing
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="bundles.html" class="nav-link">
+                    <span>🔖</span> Bundles
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="quality.html" class="nav-link">
+                    <span>✅</span> Quality
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="packing.html" class="nav-link">
+                    <span>📦</span> Packing
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="dispatch.html" class="nav-link active">
+                    <span>🚚</span> Dispatch
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h1 style="font-size: 1.875rem; font-weight: 600;">Packing Section</h1>
+            <div>
+                <button class="btn btn-primary" onclick="openPackingModal()">
+                    <span>📦</span> Pack Garments
+                </button>
+                <button class="btn" onclick="openCartonModal()" style="margin-left: 0.5rem;">
+                    <span>📋</span> Create Carton
+                </button>
+                <button class="btn btn-success" onclick="openBoxAuditModal()" style="margin-left: 0.5rem;">
+                    <span>✅</span> Box Audit
+                </button>
+            </div>
+        </div>
+
+        <!-- Packing Stats -->
+        <div class="stats-grid" id="packingStats">
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Packed Today</h3>
+                    <div class="stat-number" id="packedToday">0</div>
+                </div>
+                <div class="stat-icon">📦</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Cartons Created</h3>
+                    <div class="stat-number" id="cartonsToday">0</div>
+                </div>
+                <div class="stat-icon">📋</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Audits Passed</h3>
+                    <div class="stat-number" id="auditsPassed">0</div>
+                </div>
+                <div class="stat-icon">✅</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Pending Audit</h3>
+                    <div class="stat-number" id="pendingAudit">0</div>
+                </div>
+                <div class="stat-icon">⏳</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+            <button class="btn btn-primary" onclick="switchTab('cartons')" id="tabCartonsBtn">Cartons</button>
+            <button class="btn" onclick="switchTab('packing')" id="tabPackingBtn">Packing Records</button>
+            <button class="btn" onclick="switchTab('audits')" id="tabAuditsBtn">Box Audits</button>
+        </div>
+
+        <!-- Cartons Tab -->
+        <div id="cartonsTab" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Cartons</h2>
+                    <span id="cartonsCount" style="color: #6b7280;"></span>
+                </div>
+                <div class="table-container">
+                    <table id="cartonsTable">
+                        <thead>
+                            <tr>
+                                <th>Carton ID</th>
+                                <th>PO Number</th>
+                                <th>Carton #</th>
+                                <th>Size Ratio</th>
+                                <th>Quantity</th>
+                                <th>Gross Weight</th>
+                                <th>Shade Sorting</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cartonsBody">
+                            <tr>
+                                <td colspan="9" style="text-align: center;">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Packing Records Tab -->
+        <div id="packingTab" class="tab-content" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Packing Records</h2>
+                    <span id="packingCount" style="color: #6b7280;"></span>
+                </div>
+                <div class="table-container">
+                    <table id="packingTable">
+                        <thead>
+                            <tr>
+                                <th>Packing ID</th>
+                                <th>Bundle</th>
+                                <th>Poly Thickness</th>
+                                <th>Hanger Type</th>
+                                <th>Barcode</th>
+                                <th>Match Order</th>
+                                <th>Packed By</th>
+                                <th>Time</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="packingBody">
+                            <tr>
+                                <td colspan="9" style="text-align: center;">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Box Audits Tab -->
+        <div id="auditsTab" class="tab-content" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Box Audits</h2>
+                    <span id="auditsCount" style="color: #6b7280;"></span>
+                </div>
+                <div class="table-container">
+                    <table id="auditsTable">
+                        <thead>
+                            <tr>
+                                <th>Carton ID</th>
+                                <th>Marking Verified</th>
+                                <th>Shade Sorting</th>
+                                <th>Drop Test</th>
+                                <th>PO Spec Match</th>
+                                <th>Auditor</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="auditsBody">
+                            <tr>
+                                <td colspan="8" style="text-align: center;">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Packing Modal -->
+    <div id="packingModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Pack Garments</h2>
+                <span class="close" onclick="closePackingModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="packingForm" onsubmit="event.preventDefault();">
+                    <div class="form-group">
+                        <label class="form-label">Bundle *</label>
+                        <select id="packBundle" class="form-control" required>
+                            <option value="">Select Bundle</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Poly Thickness (mm) *</label>
+                        <input type="number" id="polyThickness" class="form-control" step="0.01" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Hanger Type</label>
+                        <select id="hangerType" class="form-control">
+                            <option value="">No Hanger</option>
+                            <option value="PLASTIC">Plastic Hanger</option>
+                            <option value="WOOD">Wood Hanger</option>
+                            <option value="METAL">Metal Hanger</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Barcode *</label>
+                        <input type="text" id="barcode" class="form-control" placeholder="Scan or enter barcode"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-check">
+                            <input type="checkbox" id="barcodeMatch" checked>
+                            <label>Barcode matches order specification</label>
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Packed By</label>
+                        <input type="text" id="packedBy" class="form-control" value="PACK-001">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closePackingModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="packGarments()">Pack Garments</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Carton Modal -->
+    <div id="cartonModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create Carton</h2>
+                <span class="close" onclick="closeCartonModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="cartonForm" onsubmit="event.preventDefault();">
+                    <div class="form-group">
+                        <label class="form-label">PO Number *</label>
+                        <select id="cartonPO" class="form-control" required>
+                            <option value="">Select PO</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Bundles *</label>
+                        <select id="cartonBundles" class="form-control" multiple size="5" required>
+                            <option value="">Select Bundles</option>
+                        </select>
+                        <small>Hold Ctrl/Cmd to select multiple bundles</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Size Ratio (JSON) *</label>
+                        <textarea id="sizeRatio" class="form-control" rows="3"
+                            placeholder='{"S": 10, "M": 20, "L": 15, "XL": 5}' required></textarea>
+                    </div>
+
+                    <div class="row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">Quantity *</label>
+                            <input type="number" id="cartonQty" class="form-control" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Gross Weight (kg) *</label>
+                            <input type="number" id="grossWeight" class="form-control" step="0.1" min="0" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Net Weight (kg)</label>
+                        <input type="number" id="netWeight" class="form-control" step="0.1" min="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Carton Dimensions (LxWxH cm)</label>
+                        <input type="text" id="dimensions" class="form-control" placeholder="e.g., 50x40x30">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Packing Slip Quantity *</label>
+                        <input type="number" id="packingSlipQty" class="form-control" min="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Shade Sorting *</label>
+                        <select id="shadeSorting" class="form-control" required>
+                            <option value="SOLID">Solid (Single Shade)</option>
+                            <option value="MIXED">Mixed Shades</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Sealed By</label>
+                        <input type="text" id="sealedBy" class="form-control" value="PACK-001">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Total Cartons (for this PO)</label>
+                        <input type="number" id="totalCartons" class="form-control" min="1" value="10">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeCartonModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="createCarton()">Create Carton</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Box Audit Modal -->
+    <div id="boxAuditModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Box Audit</h2>
+                <span class="close" onclick="closeBoxAuditModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="boxAuditForm" onsubmit="event.preventDefault();">
+                    <div class="form-group">
+                        <label class="form-label">Carton *</label>
+                        <select id="auditCarton" class="form-control" required>
+                            <option value="">Select Carton</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-check">
+                            <input type="checkbox" id="markingVerified">
+                            <label>Carton Marking Verified</label>
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Shade Sorting Verified</label>
+                        <input type="text" id="shadeVerified" class="form-control" placeholder="e.g., SOLID">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-check">
+                            <input type="checkbox" id="dropTestPassed">
+                            <label>Drop Test Passed</label>
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Drop Test Report</label>
+                        <textarea id="dropTestReport" class="form-control" rows="2"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-check">
+                            <input type="checkbox" id="poSpecMatch">
+                            <label>PO Specification Match</label>
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Auditor ID</label>
+                        <input type="text" id="auditorId" class="form-control" value="AUDIT-001">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeBoxAuditModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="submitBoxAudit()">Submit Audit</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/packing.js"></script>
+</body>
+
+</html>

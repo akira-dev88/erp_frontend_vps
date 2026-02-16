@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Garment ERP - Fabric Management</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span>🧵</span>
+                <h1>Garment ERP/MES</h1>
+            </div>
+            <div class="date-time" id="currentDateTime"></div>
+        </div>
+    </header>
+
+    <nav class="nav">
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="dashboard.html" class="nav-link">
+                    <span>📊</span> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="buyers.html" class="nav-link">
+                    <span>🏢</span> Buyers
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="styles.html" class="nav-link">
+                    <span>👕</span> Styles
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="orders.html" class="nav-link">
+                    <span>📋</span> Orders
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="fabric.html" class="nav-link">
+                    <span>🧶</span> Fabric
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="cutting.html" class="nav-link">
+                    <span>✂️</span> Cutting
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="sewing.html" class="nav-link">
+                    <span>🪡</span> Sewing
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="bundles.html" class="nav-link">
+                    <span>🔖</span> Bundles
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="quality.html" class="nav-link">
+                    <span>✅</span> Quality
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="packing.html" class="nav-link">
+                    <span>📦</span> Packing
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="dispatch.html" class="nav-link active">
+                    <span>🚚</span> Dispatch
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h1 style="font-size: 1.875rem; font-weight: 600;">Fabric Management</h1>
+            <button class="btn btn-primary" onclick="openFabricInwardModal()">
+                <span>➕</span> Fabric Inward (GRN)
+            </button>
+        </div>
+
+        <!-- Fabric Stats -->
+        <div class="stats-grid" id="fabricStats">
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Pending Inspection</h3>
+                    <div class="stat-number" id="pendingInspection">0</div>
+                </div>
+                <div class="stat-icon">🔍</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>In Relaxation</h3>
+                    <div class="stat-number" id="inRelaxation">0</div>
+                </div>
+                <div class="stat-icon">⏳</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Ready for Cutting</h3>
+                    <div class="stat-number" id="readyForCutting">0</div>
+                </div>
+                <div class="stat-icon">✓</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Today's Inward</h3>
+                    <div class="stat-number" id="todayInward">0</div>
+                </div>
+                <div class="stat-icon">📦</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+            <button class="btn btn-primary" onclick="switchTab('inward')" id="tabInwardBtn">Fabric Inward</button>
+            <button class="btn" onclick="switchTab('catalog')" id="tabCatalogBtn">Fabric Catalog</button>
+            <button class="btn" onclick="switchTab('suppliers')" id="tabSuppliersBtn">Suppliers</button>
+        </div>
+
+        <!-- Fabric Inward Tab -->
+        <div id="inwardTab" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Fabric Inward (GRN)</h2>
+                    <span id="inwardCount" style="color: #6b7280;"></span>
+                </div>
+                <div class="table-container">
+                    <table id="inwardTable">
+                        <thead>
+                            <tr>
+                                <th>GRN Number</th>
+                                <th>Supplier</th>
+                                <th>Invoice No</th>
+                                <th>Roll ID</th>
+                                <th>Fabric</th>
+                                <th>Shade</th>
+                                <th>GSM</th>
+                                <th>Quantity (m)</th>
+                                <th>Status</th>
+                                <th>Received Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inwardBody">
+                            <tr>
+                                <td colspan="11" style="text-align: center;">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fabric Catalog Tab -->
+        <div id="catalogTab" class="tab-content" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Fabric Catalog</h2>
+                    <button class="btn btn-primary" onclick="openAddFabricModal()">Add Fabric</button>
+                </div>
+                <div class="table-container">
+                    <table id="catalogTable">
+                        <thead>
+                            <tr>
+                                <th>Fabric Code</th>
+                                <th>Fabric Name</th>
+                                <th>Composition</th>
+                                <th>GSM Range</th>
+                                <th>Width Range</th>
+                                <th>Shrinkage</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="catalogBody">
+                            <tr>
+                                <td colspan="8" style="text-align: center;">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Suppliers Tab -->
+        <div id="suppliersTab" class="tab-content" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Fabric Suppliers</h2>
+                    <button class="btn btn-primary" onclick="openAddSupplierModal()">Add Supplier</button>
+                </div>
+                <div class="table-container">
+                    <table id="suppliersTable">
+                        <thead>
+                            <tr>
+                                <th>Supplier Code</th>
+                                <th>Supplier Name</th>
+                                <th>Contact Person</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>GST Number</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="suppliersBody">
+                            <tr>
+                                <td colspan="8" style="text-align: center;">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Fabric Inward Modal -->
+    <div id="fabricInwardModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Fabric Inward (GRN)</h2>
+                <span class="close" onclick="closeFabricInwardModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="fabricInwardForm" onsubmit="event.preventDefault();">
+                    <div class="form-group">
+                        <label class="form-label">Supplier *</label>
+                        <select id="supplierId" class="form-control" required>
+                            <option value="">Select Supplier</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Invoice No *</label>
+                        <input type="text" id="invoiceNo" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Invoice Date</label>
+                        <input type="date" id="invoiceDate" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Roll ID *</label>
+                        <input type="text" id="rollId" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Fabric *</label>
+                        <select id="fabricCode" class="form-control" required>
+                            <option value="">Select Fabric</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Shade Code *</label>
+                        <select id="shadeCode" class="form-control" required>
+                            <option value="">Select Shade</option>
+                        </select>
+                    </div>
+                    <div class="row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">GSM *</label>
+                            <input type="number" id="gsm" class="form-control" min="50" max="500" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Width (inches) *</label>
+                            <input type="number" id="width" class="form-control" min="20" max="120" required>
+                        </div>
+                    </div>
+                    <div class="row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">Quantity (meters) *</label>
+                            <input type="number" id="quantityMtrs" class="form-control" min="1" step="0.1" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Received Quantity *</label>
+                            <input type="number" id="receivedQty" class="form-control" min="1" step="0.1" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Received By</label>
+                        <input type="text" id="receivedBy" class="form-control" value="STORE-001">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">PO Reference</label>
+                        <select id="poReference" class="form-control">
+                            <option value="">Select PO (Optional)</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeFabricInwardModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="submitFabricInward()">Create GRN</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fabric Inspection Modal -->
+    <div id="fabricInspectionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Fabric Inspection (4-Point System)</h2>
+                <span class="close" onclick="closeFabricInspectionModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="fabricInspectionForm" onsubmit="event.preventDefault();">
+                    <input type="hidden" id="inspectionFabricInwardId">
+
+                    <div class="form-group">
+                        <label class="form-label">Defect Points *</label>
+                        <input type="number" id="defectPoints" class="form-control" min="0" max="100" required>
+                        <small>Maximum 24 points for pass (Grade A: ≤16, Grade B: 17-24, Grade C: >24)</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Accepted Quantity *</label>
+                        <input type="number" id="acceptedQty" class="form-control" min="0" step="0.1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Rejected Quantity *</label>
+                        <input type="number" id="rejectedQty" class="form-control" min="0" step="0.1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Inspector ID</label>
+                        <input type="text" id="inspectorId" class="form-control" value="QC-001">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Remarks</label>
+                        <textarea id="inspectionRemarks" class="form-control" rows="2"></textarea>
+                    </div>
+
+                    <div id="defectDetails"></div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeFabricInspectionModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="submitFabricInspection()">Submit Inspection</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Relaxation Modal -->
+    <div id="relaxationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Start Fabric Relaxation</h2>
+                <span class="close" onclick="closeRelaxationModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="relaxationForm" onsubmit="event.preventDefault();">
+                    <input type="hidden" id="relaxationInspectionId">
+
+                    <div class="form-group">
+                        <label class="form-label">Start Time</label>
+                        <input type="datetime-local" id="startTime" class="form-control">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">End Time (24 hours later)</label>
+                        <input type="datetime-local" id="endTime" class="form-control">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Humidity Level (%)</label>
+                        <input type="number" id="humidity" class="form-control" min="0" max="100" value="65">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Temperature (°C)</label>
+                        <input type="number" id="temperature" class="form-control" value="25">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeRelaxationModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="startRelaxation()">Start Relaxation</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/fabric.js"></script>
+</body>
+
+</html>

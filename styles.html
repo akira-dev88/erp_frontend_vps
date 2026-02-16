@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Garment ERP - Styles</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span>🧵</span>
+                <h1>Garment ERP/MES</h1>
+            </div>
+            <div class="date-time" id="currentDateTime"></div>
+        </div>
+    </header>
+
+    <nav class="nav">
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="dashboard.html" class="nav-link">
+                    <span>📊</span> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="buyers.html" class="nav-link">
+                    <span>🏢</span> Buyers
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="styles.html" class="nav-link active">
+                    <span>👕</span> Styles
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="orders.html" class="nav-link">
+                    <span>📋</span> Orders
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="fabric.html" class="nav-link">
+                    <span>🧶</span> Fabric
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="cutting.html" class="nav-link">
+                    <span>✂️</span> Cutting
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="sewing.html" class="nav-link">
+                    <span>🪡</span> Sewing
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="bundles.html" class="nav-link">
+                    <span>🔖</span> Bundles
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="quality.html" class="nav-link">
+                    <span>✅</span> Quality
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="packing.html" class="nav-link">
+                    <span>📦</span> Packing
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="dispatch.html" class="nav-link">
+                    <span>🚚</span> Dispatch
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h1 style="font-size: 1.875rem; font-weight: 600;">Style Management</h1>
+            <button class="btn btn-primary" onclick="openCreateStyleModal()">
+                <span>➕</span> Add New Style
+            </button>
+        </div>
+
+        <!-- Styles Table -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">All Styles</h2>
+                <span id="styleCount" style="color: #6b7280;"></span>
+            </div>
+            <div class="table-container">
+                <table id="stylesTable">
+                    <thead>
+                        <tr>
+                            <th>Style Code</th>
+                            <th>Style Name</th>
+                            <th>Category</th>
+                            <th>Fabric Type</th>
+                            <th>SAM (Standard)</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stylesBody">
+                        <tr>
+                            <td colspan="8" style="text-align: center;">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Create Style Modal -->
+    <div id="createStyleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Style</h2>
+                <span class="close" onclick="closeCreateStyleModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="createStyleForm" onsubmit="event.preventDefault();">
+                    <div class="form-group">
+                        <label class="form-label">Style Code *</label>
+                        <input type="text" id="styleCode" class="form-control" placeholder="e.g., TS-BSC-01" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Style Name *</label>
+                        <input type="text" id="styleName" class="form-control" placeholder="e.g., Basic Cotton T-Shirt"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <select id="styleCategory" class="form-control">
+                            <option value="T-Shirt">T-Shirt</option>
+                            <option value="Shirt">Shirt</option>
+                            <option value="Denim">Denim</option>
+                            <option value="Activewear">Activewear</option>
+                            <option value="Formal">Formal</option>
+                            <option value="Casual">Casual</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Fabric Type</label>
+                        <input type="text" id="styleFabric" class="form-control" placeholder="e.g., 100% Cotton">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">SAM Standard (minutes)</label>
+                        <input type="number" id="styleSAM" class="form-control" step="0.1" min="0" value="12.5">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeCreateStyleModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="createStyle()">Create Style</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Style Modal -->
+    <div id="editStyleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Style</h2>
+                <span class="close" onclick="closeEditStyleModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="editStyleForm" onsubmit="event.preventDefault();">
+                    <input type="hidden" id="editStyleId">
+                    <div class="form-group">
+                        <label class="form-label">Style Code *</label>
+                        <input type="text" id="editStyleCode" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Style Name *</label>
+                        <input type="text" id="editStyleName" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <select id="editStyleCategory" class="form-control">
+                            <option value="T-Shirt">T-Shirt</option>
+                            <option value="Shirt">Shirt</option>
+                            <option value="Denim">Denim</option>
+                            <option value="Activewear">Activewear</option>
+                            <option value="Formal">Formal</option>
+                            <option value="Casual">Casual</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Fabric Type</label>
+                        <input type="text" id="editStyleFabric" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">SAM Standard</label>
+                        <input type="number" id="editStyleSAM" class="form-control" step="0.1" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <select id="editStyleStatus" class="form-control">
+                            <option value="ACTIVE">Active</option>
+                            <option value="INACTIVE">Inactive</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeEditStyleModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="updateStyle()">Update Style</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/styles.js"></script>
+</body>
+
+</html>

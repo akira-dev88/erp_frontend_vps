@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Garment ERP - Cutting Room</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span>🧵</span>
+                <h1>Garment ERP/MES</h1>
+            </div>
+            <div class="date-time" id="currentDateTime"></div>
+        </div>
+    </header>
+
+    <nav class="nav">
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="dashboard.html" class="nav-link">
+                    <span>📊</span> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="buyers.html" class="nav-link">
+                    <span>🏢</span> Buyers
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="styles.html" class="nav-link">
+                    <span>👕</span> Styles
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="orders.html" class="nav-link">
+                    <span>📋</span> Orders
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="fabric.html" class="nav-link">
+                    <span>🧶</span> Fabric
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="cutting.html" class="nav-link">
+                    <span>✂️</span> Cutting
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="sewing.html" class="nav-link">
+                    <span>🪡</span> Sewing
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="bundles.html" class="nav-link">
+                    <span>🔖</span> Bundles
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="quality.html" class="nav-link">
+                    <span>✅</span> Quality
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="packing.html" class="nav-link">
+                    <span>📦</span> Packing
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="dispatch.html" class="nav-link active">
+                    <span>🚚</span> Dispatch
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h1 style="font-size: 1.875rem; font-weight: 600;">Cutting Room</h1>
+            <div>
+                <button class="btn btn-primary" onclick="openMarkerModal()">
+                    <span>📐</span> Create Marker
+                </button>
+                <button class="btn" onclick="openSpreadingModal()" style="margin-left: 0.5rem;">
+                    <span>📏</span> Record Spreading
+                </button>
+            </div>
+        </div>
+
+        <!-- Cutting Stats -->
+        <div class="stats-grid" id="cuttingStats">
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Approved Markers</h3>
+                    <div class="stat-number" id="approvedMarkers">0</div>
+                </div>
+                <div class="stat-icon">📐</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Today's Spreads</h3>
+                    <div class="stat-number" id="todaySpreads">0</div>
+                </div>
+                <div class="stat-icon">📏</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Today's Cuts</h3>
+                    <div class="stat-number" id="todayCuts">0</div>
+                </div>
+                <div class="stat-icon">✂️</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Reject Rate</h3>
+                    <div class="stat-number" id="rejectRate">0%</div>
+                </div>
+                <div class="stat-icon">⚠️</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+            <button class="btn btn-primary" onclick="switchTab('markers')" id="tabMarkersBtn">CAD Markers</button>
+            <button class="btn" onclick="switchTab('spreading')" id="tabSpreadingBtn">Spreading</button>
+            <button class="btn" onclick="switchTab('cutting')" id="tabCuttingBtn">Cutting</button>
+            <button class="btn" onclick="switchTab('inspection')" id="tabInspectionBtn">Panel Inspection</button>
+        </div>
+
+        <!-- Markers Tab -->
+        <div id="markersTab" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">CAD Markers</h2>
+                    <span id="markersCount" style="color: #6b7280;"></span>
+                </div>
+                <div class="table-container">
+                    <table id="markersTable">
+                        <thead>
+                            <tr>
+                                <th>Marker ID</th>
+                                <th>PO Number</th>
+                                <th>Style</th>
+                                <th>Efficiency</th>
+                                <th>Ply Height</th>
+                                <th>Table Length</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="markersBody">
+                            <tr>
+                                <td colspan="9" style="text-align: center;">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Spreading Tab -->
+        <div id="spreadingTab" class="tab-content" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Spreading Records</h2>
+                    <span id="spreadingCount" style="color: #6b7280;"></span>
+                </div>
+                <div class="table-container">
+                    <table id="spreadingTable">
+                        <thead>
+                            <tr>
+                                <th>Spreading ID</th>
+                                <th>Marker</th>
+                                <th>Table No</th>
+                                <th>Actual Plies</th>
+                                <th>Planned Plies</th>
+                                <th>Length (m)</th>
+                                <th>Operator</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="spreadingBody">
+                            <tr>
+                                <td colspan="9" style="text-align: center;">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cutting Tab -->
+        <div id="cuttingTab" class="tab-content" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Cutting Records</h2>
+                    <span id="cuttingCount" style="color: #6b7280;"></span>
+                </div>
+                <div class="table-container">
+                    <table id="cuttingTable">
+                        <thead>
+                            <tr>
+                                <th>Cutting ID</th>
+                                <th>Bundle</th>
+                                <th>Panel Count</th>
+                                <th>Marker Panels</th>
+                                <th>Rejects</th>
+                                <th>Machine</th>
+                                <th>Operator</th>
+                                <th>Time</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuttingBody">
+                            <tr>
+                                <td colspan="9" style="text-align: center;">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel Inspection Tab -->
+        <div id="inspectionTab" class="tab-content" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Cut Panel Inspection</h2>
+                    <span id="inspectionCount" style="color: #6b7280;"></span>
+                </div>
+                <div class="table-container">
+                    <table id="inspectionTable">
+                        <thead>
+                            <tr>
+                                <th>Bundle ID</th>
+                                <th>Total Panels</th>
+                                <th>Defects</th>
+                                <th>Defect %</th>
+                                <th>Rework</th>
+                                <th>Reject</th>
+                                <th>Status</th>
+                                <th>Inspector</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inspectionBody">
+                            <tr>
+                                <td colspan="9" style="text-align: center;">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Create Marker Modal -->
+    <div id="markerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create CAD Marker</h2>
+                <span class="close" onclick="closeMarkerModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="markerForm" onsubmit="event.preventDefault();">
+                    <div class="form-group">
+                        <label class="form-label">PO Number *</label>
+                        <select id="markerPO" class="form-control" required>
+                            <option value="">Select PO</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Marker Name</label>
+                        <input type="text" id="markerName" class="form-control" placeholder="e.g., Main Marker">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Efficiency (%) *</label>
+                        <input type="number" id="efficiency" class="form-control" min="0" max="100" step="0.1" required>
+                        <small>Minimum 82% required</small>
+                    </div>
+
+                    <div class="row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">Ply Height *</label>
+                            <input type="number" id="plyHeight" class="form-control" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Table Length (m) *</label>
+                            <input type="number" id="tableLength" class="form-control" min="1" step="0.1" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Fabric Width (inches) *</label>
+                        <input type="number" id="fabricWidth" class="form-control" min="20" max="120" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Created By</label>
+                        <input type="text" id="markerCreatedBy" class="form-control" value="CAD-001">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeMarkerModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="createMarker()">Create Marker</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Record Spreading Modal -->
+    <div id="spreadingModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Record Spreading</h2>
+                <span class="close" onclick="closeSpreadingModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="spreadingForm" onsubmit="event.preventDefault();">
+                    <div class="form-group">
+                        <label class="form-label">Marker *</label>
+                        <select id="spreadingMarker" class="form-control" required>
+                            <option value="">Select Marker</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Table Number *</label>
+                        <input type="text" id="tableNo" class="form-control" required>
+                    </div>
+
+                    <div class="row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">Actual Plies *</label>
+                            <input type="number" id="actualPlies" class="form-control" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Planned Plies *</label>
+                            <input type="number" id="plannedPlies" class="form-control" min="1" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Length Consumed (m) *</label>
+                        <input type="number" id="lengthConsumed" class="form-control" min="0.1" step="0.1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Operator ID</label>
+                        <input type="text" id="spreadingOperator" class="form-control" value="OP-001">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeSpreadingModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="recordSpreading()">Record Spreading</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Record Cutting Modal -->
+    <div id="cuttingRecordModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Record Cutting</h2>
+                <span class="close" onclick="closeCuttingRecordModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="cuttingRecordForm" onsubmit="event.preventDefault();">
+                    <div class="form-group">
+                        <label class="form-label">Bundle *</label>
+                        <select id="cuttingBundle" class="form-control" required>
+                            <option value="">Select Bundle</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Spreading Record *</label>
+                        <select id="cuttingSpreading" class="form-control" required>
+                            <option value="">Select Spreading</option>
+                        </select>
+                    </div>
+
+                    <div class="row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">Panel Count *</label>
+                            <input type="number" id="panelCount" class="form-control" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Marker Panel Count *</label>
+                            <input type="number" id="markerPanelCount" class="form-control" min="1" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Reject Panels</label>
+                        <input type="number" id="rejectPanels" class="form-control" min="0" value="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Machine</label>
+                        <select id="cuttingMachine" class="form-control">
+                            <option value="">Select Machine</option>
+                            <option value="1">Cutting Machine 1</option>
+                            <option value="2">Cutting Machine 2</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Operator ID</label>
+                        <input type="text" id="cuttingOperator" class="form-control" value="CUT-001">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeCuttingRecordModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="recordCutting()">Record Cutting</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel Inspection Modal -->
+    <div id="panelInspectionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Cut Panel Inspection</h2>
+                <span class="close" onclick="closePanelInspectionModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="panelInspectionForm" onsubmit="event.preventDefault();">
+                    <input type="hidden" id="inspectionBundleId">
+
+                    <div class="form-group">
+                        <label class="form-label">Total Panels *</label>
+                        <input type="number" id="totalPanels" class="form-control" min="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Defect Count *</label>
+                        <input type="number" id="defectCount" class="form-control" min="0" required>
+                    </div>
+
+                    <div class="row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">Rework Quantity</label>
+                            <input type="number" id="reworkQty" class="form-control" min="0" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Reject Quantity</label>
+                            <input type="number" id="rejectQty" class="form-control" min="0" value="0">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Inspector ID</label>
+                        <input type="text" id="panelInspector" class="form-control" value="QC-001">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Remarks</label>
+                        <textarea id="panelRemarks" class="form-control" rows="2"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closePanelInspectionModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="submitPanelInspection()">Submit Inspection</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/cutting.js"></script>
+</body>
+
+</html>

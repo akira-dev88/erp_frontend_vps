@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Garment ERP - Sewing Floor</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span>🧵</span>
+                <h1>Garment ERP/MES</h1>
+            </div>
+            <div class="date-time" id="currentDateTime"></div>
+        </div>
+    </header>
+
+    <nav class="nav">
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="dashboard.html" class="nav-link">
+                    <span>📊</span> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="buyers.html" class="nav-link">
+                    <span>🏢</span> Buyers
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="styles.html" class="nav-link">
+                    <span>👕</span> Styles
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="orders.html" class="nav-link">
+                    <span>📋</span> Orders
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="fabric.html" class="nav-link">
+                    <span>🧶</span> Fabric
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="cutting.html" class="nav-link">
+                    <span>✂️</span> Cutting
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="sewing.html" class="nav-link active">
+                    <span>🪡</span> Sewing
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="bundles.html" class="nav-link">
+                    <span>🔖</span> Bundles
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="quality.html" class="nav-link">
+                    <span>✅</span> Quality
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="packing.html" class="nav-link">
+                    <span>📦</span> Packing
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="dispatch.html" class="nav-link">
+                    <span>🚚</span> Dispatch
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h1 style="font-size: 1.875rem; font-weight: 600;">Sewing Floor</h1>
+            <div>
+                <button class="btn btn-primary" onclick="openLineLoadingModal()">
+                    <span>📋</span> Load Line
+                </button>
+                <button class="btn" onclick="openOperationModal()" style="margin-left: 0.5rem;">
+                    <span>🪡</span> Record Operation
+                </button>
+            </div>
+        </div>
+
+        <!-- Sewing Stats -->
+        <div class="stats-grid" id="sewingStats">
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Active Lines</h3>
+                    <div class="stat-number" id="activeLines">0</div>
+                </div>
+                <div class="stat-icon">🏭</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Operators Active</h3>
+                    <div class="stat-number" id="operatorsActive">0</div>
+                </div>
+                <div class="stat-icon">👥</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Today's Output</h3>
+                    <div class="stat-number" id="todayOutput">0</div>
+                </div>
+                <div class="stat-icon">📊</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Avg Cycle Time</h3>
+                    <div class="stat-number" id="avgCycleTime">0s</div>
+                </div>
+                <div class="stat-icon">⏱️</div>
+            </div>
+        </div>
+
+        <!-- Line Efficiency Chart -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Line Efficiency</h2>
+                <select id="efficiencyDate" class="form-control" style="width: 200px;">
+                    <option value="today">Today</option>
+                    <option value="yesterday">Yesterday</option>
+                    <option value="week">This Week</option>
+                </select>
+            </div>
+            <div class="chart-container">
+                <canvas id="efficiencyChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+            <button class="btn btn-primary" onclick="switchTab('lines')" id="tabLinesBtn">Production Lines</button>
+            <button class="btn" onclick="switchTab('operations')" id="tabOperationsBtn">Operations</button>
+            <button class="btn" onclick="switchTab('operators')" id="tabOperatorsBtn">Operators</button>
+            <button class="btn" onclick="switchTab('machines')" id="tabMachinesBtn">Machines</button>
+        </div>
+
+        <!-- Production Lines Tab -->
+        <div id="linesTab" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Production Lines</h2>
+                    <span id="linesCount" style="color: #6b7280;"></span>
+                </div>
+                <div class="table-container">
+                    <table id="linesTable">
+                        <thead>
+                            <tr>
+                                <th>Line ID</th>
+                                <th>Line Name</th>
+                                <th>Floor</th>
+                                <th>Supervisor</th>
+                                <th>Target SAM</th>
+                                <th>Current Load</th>
+                                <th>Efficiency</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="linesBody">
+                            <tr>
+                                <td colspan="9" style="text-align: center;">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Operations Tab -->
+        <div id="operationsTab" class="tab-content" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Operations Master</h2>
+                    <button class="btn btn-primary" onclick="openAddOperationModal()">Add Operation</button>
+                </div>
+                <div class="table-container">
+                    <table id="operationsTable">
+                        <thead>
+                            <tr>
+                                <th>Operation Code</th>
+                                <th>Operation Name</th>
+                                <th>Category</th>
+                                <th>SAM (min)</th>
+                                <th>Machine Type</th>
+                                <th>Skill Level</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="operationsBody">
+                            <tr>
+                                <td colspan="7" style="text-align: center;">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Operators Tab -->
+        <div id="operatorsTab" class="tab-content" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Operators</h2>
+                    <button class="btn btn-primary" onclick="openAddOperatorModal()">Add Operator</button>
+                </div>
+                <div class="table-container">
+                    <table id="operatorsTable">
+                        <thead>
+                            <tr>
+                                <th>Operator ID</th>
+                                <th>Name</th>
+                                <th>Designation</th>
+                                <th>Skill Level</th>
+                                <th>Today's Output</th>
+                                <th>Efficiency</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="operatorsBody">
+                            <tr>
+                                <td colspan="8" style="text-align: center;">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Machines Tab -->
+        <div id="machinesTab" class="tab-content" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Machines</h2>
+                    <button class="btn btn-primary" onclick="openAddMachineModal()">Add Machine</button>
+                </div>
+                <div class="table-container">
+                    <table id="machinesTable">
+                        <thead>
+                            <tr>
+                                <th>Machine Code</th>
+                                <th>Machine Name</th>
+                                <th>Type</th>
+                                <th>Model</th>
+                                <th>Status</th>
+                                <th>Last Maintenance</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="machinesBody">
+                            <tr>
+                                <td colspan="7" style="text-align: center;">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Operations -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Recent Sewing Operations</h2>
+            </div>
+            <div class="table-container">
+                <table id="recentOperationsTable">
+                    <thead>
+                        <tr>
+                            <th>Transaction ID</th>
+                            <th>Bundle</th>
+                            <th>Operation</th>
+                            <th>Operator</th>
+                            <th>Output</th>
+                            <th>Defects</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentOperationsBody">
+                        <tr>
+                            <td colspan="8" style="text-align: center;">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Line Loading Modal -->
+    <div id="lineLoadingModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Load Production Line</h2>
+                <span class="close" onclick="closeLineLoadingModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="lineLoadingForm" onsubmit="event.preventDefault();">
+                    <div class="form-group">
+                        <label class="form-label">Production Line *</label>
+                        <select id="loadingLine" class="form-control" required>
+                            <option value="">Select Line</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">PO Number *</label>
+                        <select id="loadingPO" class="form-control" required>
+                            <option value="">Select PO</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Bundles *</label>
+                        <select id="loadingBundles" class="form-control" multiple size="5" required>
+                            <option value="">Select Bundles</option>
+                        </select>
+                        <small>Hold Ctrl/Cmd to select multiple bundles</small>
+                    </div>
+                    
+                    <div class="row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">Load Quantity *</label>
+                            <input type="number" id="loadQty" class="form-control" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Plan Quantity *</label>
+                            <input type="number" id="planQty" class="form-control" min="1" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Operator Count *</label>
+                        <input type="number" id="operatorCount" class="form-control" min="1" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Target Output</label>
+                        <input type="number" id="targetOutput" class="form-control" min="1">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeLineLoadingModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="loadLine()">Load Line</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Record Operation Modal -->
+    <div id="operationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Record Sewing Operation</h2>
+                <span class="close" onclick="closeOperationModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="operationForm" onsubmit="event.preventDefault();">
+                    <div class="form-group">
+                        <label class="form-label">Bundle *</label>
+                        <select id="opBundle" class="form-control" required>
+                            <option value="">Select Bundle</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Operation *</label>
+                        <select id="opOperation" class="form-control" required>
+                            <option value="">Select Operation</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Operator *</label>
+                        <select id="opOperator" class="form-control" required>
+                            <option value="">Select Operator</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Machine</label>
+                        <select id="opMachine" class="form-control">
+                            <option value="">Select Machine</option>
+                        </select>
+                    </div>
+                    
+                    <div class="row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">Output Quantity *</label>
+                            <input type="number" id="opOutput" class="form-control" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Defect Quantity</label>
+                            <input type="number" id="opDefects" class="form-control" min="0" value="0">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-check">
+                            <input type="checkbox" id="opReworkFlag">
+                            <label>Rework Required</label>
+                        </label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Cycle Time (seconds)</label>
+                        <input type="number" id="opCycleTime" class="form-control" min="0" step="0.1">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeOperationModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="recordOperation()">Record Operation</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/sewing.js"></script>
+</body>
+</html>
