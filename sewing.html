@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,6 +8,7 @@
     <link rel="stylesheet" href="css/style.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
+
 <body>
     <header class="header">
         <div class="header-content">
@@ -51,7 +53,7 @@
                 </a>
             </li>
             <li class="nav-item">
-                <a href="sewing.html" class="nav-link active">
+                <a href="sewing.html" class="nav-link">
                     <span>🪡</span> Sewing
                 </a>
             </li>
@@ -73,6 +75,12 @@
             <li class="nav-item">
                 <a href="dispatch.html" class="nav-link">
                     <span>🚚</span> Dispatch
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a href="reports.html" class="nav-link">
+                    <span>🚚</span> Reports
                 </a>
             </li>
         </ul>
@@ -313,14 +321,14 @@
                             <option value="">Select Line</option>
                         </select>
                     </div>
-                    
+
                     <div class="form-group">
                         <label class="form-label">PO Number *</label>
                         <select id="loadingPO" class="form-control" required>
                             <option value="">Select PO</option>
                         </select>
                     </div>
-                    
+
                     <div class="form-group">
                         <label class="form-label">Bundles *</label>
                         <select id="loadingBundles" class="form-control" multiple size="5" required>
@@ -328,7 +336,7 @@
                         </select>
                         <small>Hold Ctrl/Cmd to select multiple bundles</small>
                     </div>
-                    
+
                     <div class="row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
                         <div class="form-group">
                             <label class="form-label">Load Quantity *</label>
@@ -339,12 +347,12 @@
                             <input type="number" id="planQty" class="form-control" min="1" required>
                         </div>
                     </div>
-                    
+
                     <div class="form-group">
                         <label class="form-label">Operator Count *</label>
                         <input type="number" id="operatorCount" class="form-control" min="1" required>
                     </div>
-                    
+
                     <div class="form-group">
                         <label class="form-label">Target Output</label>
                         <input type="number" id="targetOutput" class="form-control" min="1">
@@ -373,28 +381,28 @@
                             <option value="">Select Bundle</option>
                         </select>
                     </div>
-                    
+
                     <div class="form-group">
                         <label class="form-label">Operation *</label>
                         <select id="opOperation" class="form-control" required>
                             <option value="">Select Operation</option>
                         </select>
                     </div>
-                    
+
                     <div class="form-group">
                         <label class="form-label">Operator *</label>
                         <select id="opOperator" class="form-control" required>
                             <option value="">Select Operator</option>
                         </select>
                     </div>
-                    
+
                     <div class="form-group">
                         <label class="form-label">Machine</label>
                         <select id="opMachine" class="form-control">
                             <option value="">Select Machine</option>
                         </select>
                     </div>
-                    
+
                     <div class="row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
                         <div class="form-group">
                             <label class="form-label">Output Quantity *</label>
@@ -405,14 +413,14 @@
                             <input type="number" id="opDefects" class="form-control" min="0" value="0">
                         </div>
                     </div>
-                    
+
                     <div class="form-group">
                         <label class="form-check">
                             <input type="checkbox" id="opReworkFlag">
                             <label>Rework Required</label>
                         </label>
                     </div>
-                    
+
                     <div class="form-group">
                         <label class="form-label">Cycle Time (seconds)</label>
                         <input type="number" id="opCycleTime" class="form-control" min="0" step="0.1">
@@ -429,4 +437,5 @@
     <script src="js/api.js"></script>
     <script src="js/sewing.js"></script>
 </body>
+
 </html>
