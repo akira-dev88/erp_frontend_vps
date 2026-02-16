@@ -43,11 +43,11 @@ app.use((req, res) => {
 app.listen(port, () => {
     console.log(`
     ╔══════════════════════════════════════════════════════════╗
-    ║     🧵 GARMENT ERP FRONTEND                             ║
+    ║         GARMENT ERP FRONTEND                             ║
     ║                                                          ║
-    ║     Server: http://localhost:${port}                    ║
-    ║     Login: http://localhost:${port}/                   ║
-    ║     Status: 🟢 RUNNING                                   ║
+    ║     Server: http://localhost:${port}                        ║
+    ║     Login: http://localhost:${port}/                        ║
+    ║     Status: RUNNING                                      ║
     ╚══════════════════════════════════════════════════════════╝
     `);
 });
