@@ -6,6 +6,8 @@ async function initDashboard() {
     try {
         showLoading();
 
+        console.log('Fetching dashboard data...');
+
         const [summary, progress, defectAnalysis, workflow] = await Promise.all([
             API.getDashboardSummary(),
             API.getOrderProgressChart(),
@@ -13,18 +15,39 @@ async function initDashboard() {
             API.getWorkflow()
         ]);
 
-        updateStats(summary.data);
-        updateOrderProgressChart(progress.data);
-        updateStageDistributionChart(summary.data.stage_distribution);
-        updateDefectChart(defectAnalysis.data);
-        updateRecentOrdersTable(summary.data.recent_orders || []);
-        updateBundlesTable(summary.data.stage_distribution || []);
+        console.log('API Responses:', {
+            summary: summary,
+            progress: progress,
+            defectAnalysis: defectAnalysis,
+            workflow: workflow
+        });
+
+        // Check summary data structure
+        if (summary && summary.data) {
+            console.log('Summary data:', summary.data);
+            console.log('Stage distribution:', summary.data.stage_distribution);
+
+            updateStats(summary.data);
+            updateStageDistributionChart(summary.data.stage_distribution);
+            updateRecentOrdersTable(summary.data.recent_orders || []);
+            updateBundlesTable(summary.data.stage_distribution || []);
+        } else {
+            console.error('Invalid summary data structure:', summary);
+        }
+
+        if (progress && progress.data) {
+            updateOrderProgressChart(progress.data);
+        }
+
+        if (defectAnalysis && defectAnalysis.data) {
+            updateDefectChart(defectAnalysis.data);
+        }
 
         setupEventListeners();
 
     } catch (error) {
         console.error('Failed to load dashboard:', error);
-        showError('Failed to load dashboard data');
+        showError('Failed to load dashboard data: ' + error.message);
     }
 }
 
@@ -130,30 +153,36 @@ function updateOrderProgressChart(data) {
 }
 
 // Update stage distribution chart (with custom left-aligned scrollable legend)
+// Update stage distribution chart
 function updateStageDistributionChart(data) {
     const canvas = document.getElementById('stageDistributionChart');
-    if (!canvas) return;
+    if (!canvas) {
+        console.error('Canvas element not found');
+        return;
+    }
 
     const ctx = canvas.getContext('2d');
 
+    // Destroy existing chart
     if (stageChart) {
         stageChart.destroy();
+        stageChart = null;
     }
 
-    // Check if data exists and is an array
+    // Clear canvas
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Validate data
     if (!data || !Array.isArray(data) || data.length === 0) {
         console.warn('No stage distribution data available');
-
-        // Clear the canvas
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
 
         // Show message in legend
         const legendEl = document.getElementById('stageLegend');
         if (legendEl) {
-            legendEl.innerHTML = '<div class="stage-legend-item" style="justify-content: center; color: #64748b;">No data available</div>';
+            legendEl.innerHTML = '<div class="stage-legend-item" style="justify-content: center; color: #64748b; padding: 20px 0;">No stage data available</div>';
         }
 
-        // Create empty chart
+        // Create empty chart with placeholder
         stageChart = new Chart(ctx, {
             type: 'doughnut',
             data: {
@@ -167,71 +196,43 @@ function updateStageDistributionChart(data) {
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                cutout: '65%',
                 plugins: {
                     legend: { display: false },
                     tooltip: { enabled: false }
-                },
-                cutout: '65%'
+                }
             }
         });
         return;
     }
 
-    // Ensure data has the expected structure
-    const stages = data.map(item => item.stage_name || 'Unknown Stage');
-    const bundleCounts = data.map(item => {
-        const count = parseInt(item.bundle_count) || 0;
-        return count;
+    // Extract and validate data
+    const stages = [];
+    const bundleCounts = [];
+
+    data.forEach((item, index) => {
+        // Validate each item
+        if (!item) return;
+
+        const stageName = item.stage_name || `Stage ${index + 1}`;
+        const bundleCount = parseInt(item.bundle_count) || 0;
+
+        stages.push(stageName);
+        bundleCounts.push(bundleCount);
     });
 
-    // Check if all bundle counts are zero
-    const totalBundles = bundleCounts.reduce((a, b) => a + b, 0);
-    if (totalBundles === 0) {
-        console.warn('All bundle counts are zero');
-
-        const legendEl = document.getElementById('stageLegend');
-        if (legendEl) {
-            legendEl.innerHTML = '<div class="stage-legend-item" style="justify-content: center; color: #64748b;">No active bundles</div>';
-        }
-
-        // Create chart with zeros but show message
-        stageChart = new Chart(ctx, {
-            type: 'doughnut',
-            data: {
-                labels: stages,
-                datasets: [{
-                    data: bundleCounts,
-                    backgroundColor: generateColors(stages.length),
-                    borderWidth: 0
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        backgroundColor: '#1e293b',
-                        titleColor: '#f8fafc',
-                        bodyColor: '#cbd5e1',
-                        callbacks: {
-                            label: function (context) {
-                                const label = context.label || '';
-                                const value = context.raw || 0;
-                                return `${label}: ${value} bundles`;
-                            }
-                        }
-                    }
-                },
-                cutout: '65%'
-            }
-        });
-
-        renderStageLegend(stageChart);
+    // Check if we have any valid data
+    if (stages.length === 0) {
+        console.warn('No valid stage data after validation');
         return;
     }
 
-    // Normal chart creation with data
+    // Calculate total bundles
+    const totalBundles = bundleCounts.reduce((sum, count) => sum + count, 0);
+    console.log('Total bundles:', totalBundles);
+    console.log('Bundle counts:', bundleCounts);
+
+    // Color palette
     const palette = [
         '#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
         '#ec4899', '#14b8a6', '#f97316', '#6b7280', '#1e40af',
@@ -241,42 +242,64 @@ function updateStageDistributionChart(data) {
 
     const backgroundColors = stages.map((_, i) => palette[i % palette.length]);
 
-    stageChart = new Chart(ctx, {
-        type: 'doughnut',
-        data: {
-            labels: stages,
-            datasets: [{
-                data: bundleCounts,
-                backgroundColor: backgroundColors,
-                borderWidth: 0
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { display: false },
-                tooltip: {
-                    backgroundColor: '#1e293b',
-                    titleColor: '#f8fafc',
-                    bodyColor: '#cbd5e1',
-                    callbacks: {
-                        label: function (context) {
-                            const label = context.label || '';
-                            const value = context.raw || 0;
-                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                            const percentage = total ? Math.round((value / total) * 100) : 0;
-                            return `${label}: ${value} bundles (${percentage}%)`;
+    // Create chart
+    try {
+        stageChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: stages,
+                datasets: [{
+                    data: bundleCounts,
+                    backgroundColor: backgroundColors,
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '65%',
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        enabled: true,
+                        backgroundColor: '#1e293b',
+                        titleColor: '#f8fafc',
+                        bodyColor: '#cbd5e1',
+                        padding: 12,
+                        cornerRadius: 8,
+                        callbacks: {
+                            label: function (context) {
+                                const label = context.label || '';
+                                const value = context.raw || 0;
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percentage = total > 0 ? Math.round((value / total) * 100) : 0;
+                                return `${label}: ${value} bundles (${percentage}%)`;
+                            }
                         }
                     }
+                },
+                layout: {
+                    padding: {
+                        top: 10,
+                        bottom: 10,
+                        left: 10,
+                        right: 10
+                    }
                 }
-            },
-            cutout: '65%'
-        }
-    });
+            }
+        });
 
-    renderStageLegend(stageChart);
+        // Render legend
+        renderStageLegend(stageChart);
+
+    } catch (error) {
+        console.error('Error creating stage chart:', error);
+    }
 }
+
 
 // Helper function to generate colors
 function generateColors(count) {
@@ -293,45 +316,74 @@ function generateColors(count) {
 // Custom HTML legend renderer (left aligned / vertical / scrollable)
 function renderStageLegend(chart) {
     const legendEl = document.getElementById('stageLegend');
-    if (!legendEl) return;
+    if (!legendEl) {
+        console.error('Legend element not found');
+        return;
+    }
+
+    if (!chart || !chart.data || !chart.data.labels || chart.data.labels.length === 0) {
+        legendEl.innerHTML = '<div class="stage-legend-item" style="justify-content: center; color: #64748b;">No stages available</div>';
+        return;
+    }
 
     const labels = chart.data.labels;
     const dataset = chart.data.datasets[0];
+    const total = dataset.data.reduce((a, b) => a + b, 0);
 
-    legendEl.innerHTML = labels.map((label, i) => {
-        const hidden = chart.getDataVisibility ? !chart.getDataVisibility(i) : false;
+    // Clear legend
+    legendEl.innerHTML = '';
 
-        return `
-            <div class="stage-legend-item" data-index="${i}" style="opacity:${hidden ? 0.4 : 1}">
-                <span class="stage-legend-color" style="background:${dataset.backgroundColor[i]}"></span>
-                <span>${label}</span>
-            </div>
+    // Create legend items
+    labels.forEach((label, i) => {
+        const value = dataset.data[i];
+        const percentage = total > 0 ? Math.round((value / total) * 100) : 0;
+        const isHidden = chart.getDataVisibility ? !chart.getDataVisibility(i) : false;
+
+        const item = document.createElement('div');
+        item.className = 'stage-legend-item';
+        item.setAttribute('data-index', i);
+        item.style.opacity = isHidden ? '0.4' : '1';
+        item.style.cursor = 'pointer';
+
+        item.innerHTML = `
+            <span class="stage-legend-color" style="background: ${dataset.backgroundColor[i]};"></span>
+            <span style="flex: 1;">${label}</span>
+            <span style="color: #64748b; font-size: 12px; margin-left: 8px;">${value} (${percentage}%)</span>
         `;
-    }).join('');
 
-    // ✅ Attach click handlers (toggle visibility)
-    legendEl.querySelectorAll('.stage-legend-item').forEach(item => {
-        item.addEventListener('click', () => {
-            const index = Number(item.dataset.index);
+        // Add click handler
+        item.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const index = parseInt(item.getAttribute('data-index'));
 
-            // Chart.js v3/v4 way
             if (chart.toggleDataVisibility) {
                 chart.toggleDataVisibility(index);
                 chart.update();
-                const isVisible = chart.getDataVisibility(index);
-                item.style.opacity = isVisible ? '1' : '0.4';
-                return;
+
+                // Update opacity
+                const newIsHidden = !chart.getDataVisibility(index);
+                item.style.opacity = newIsHidden ? '0.4' : '1';
             }
-
-            // Fallback (older Chart.js)
-            const meta = chart.getDatasetMeta(0);
-            meta.data[index].hidden = !meta.data[index].hidden;
-            chart.update();
-            item.style.opacity = meta.data[index].hidden ? '0.4' : '1';
         });
-    });
-}
 
+        legendEl.appendChild(item);
+    });
+
+    // Add total if there are items
+    if (labels.length > 0) {
+        const totalItem = document.createElement('div');
+        totalItem.className = 'stage-legend-item';
+        totalItem.style.borderTop = '1px solid #e2e8f0';
+        totalItem.style.marginTop = '8px';
+        totalItem.style.paddingTop = '8px';
+        totalItem.style.fontWeight = '600';
+        totalItem.innerHTML = `
+            <span style="flex: 1;">Total Bundles:</span>
+            <span style="color: #1e293b;">${total}</span>
+        `;
+        legendEl.appendChild(totalItem);
+    }
+}
 
 // Update defect chart
 function updateDefectChart(data) {
