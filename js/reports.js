@@ -735,9 +735,12 @@ function animateNumber(elementId, finalValue, suffix = '') {
     requestAnimationFrame(updateNumber);
 }
 
-// Export report
-function exportReport(format) {
+// ============= EXPORT FUNCTIONALITY =============
+
+// Export report to PDF or Excel
+async function exportReport(format) {
     const reportType = document.getElementById('reportType').value;
+    const period = document.getElementById('reportPeriod').value;
     const reportTypeNames = {
         production: 'Production Report',
         quality: 'Quality Report',
@@ -746,8 +749,394 @@ function exportReport(format) {
         inventory: 'Inventory Report'
     };
     
-    showSuccess(`Exporting ${reportTypeNames[reportType]} as ${format.toUpperCase()}...`);
-    // In production, this would trigger actual export functionality
+    const reportName = reportTypeNames[reportType];
+    const timestamp = new Date().toISOString().split('T')[0];
+    
+    showSuccess(`Generating ${reportName} as ${format.toUpperCase()}...`);
+    
+    if (format === 'pdf') {
+        await exportToPDF(reportType, reportName, period);
+    } else if (format === 'excel') {
+        await exportToExcel(reportType, reportName, period);
+    }
+}
+
+// Export to PDF
+async function exportToPDF(reportType, reportName, period) {
+    // Create a new window for PDF generation
+    const printWindow = window.open('', '_blank');
+    
+    // Get current date range display
+    const dateRange = getDateRangeDisplay(period);
+    
+    // Get table data
+    const tableHeaders = getTableHeaders();
+    const tableRows = getTableRows();
+    
+    // Get chart images as base64
+    const chart1Image = await getChartImage('reportChart1');
+    const chart2Image = await getChartImage('reportChart2');
+    
+    // Generate HTML content for PDF
+    const htmlContent = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>${reportName} - ${new Date().toLocaleDateString()}</title>
+            <style>
+                * {
+                    margin: 0;
+                    padding: 0;
+                    box-sizing: border-box;
+                    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                }
+                body {
+                    padding: 30px;
+                    background: white;
+                    color: #1e293b;
+                }
+                .header {
+                    text-align: center;
+                    margin-bottom: 30px;
+                    padding-bottom: 20px;
+                    border-bottom: 2px solid #e2e8f0;
+                }
+                .header h1 {
+                    font-size: 24px;
+                    font-weight: 700;
+                    color: #0f172a;
+                    margin-bottom: 8px;
+                }
+                .header h2 {
+                    font-size: 18px;
+                    font-weight: 500;
+                    color: #475569;
+                    margin-bottom: 5px;
+                }
+                .header p {
+                    font-size: 14px;
+                    color: #64748b;
+                }
+                .company-info {
+                    display: flex;
+                    justify-content: space-between;
+                    margin-bottom: 30px;
+                    padding: 15px;
+                    background: #f8fafc;
+                    border-radius: 8px;
+                }
+                .company-info div {
+                    font-size: 13px;
+                    color: #475569;
+                }
+                .company-info strong {
+                    color: #0f172a;
+                }
+                .stats-section {
+                    display: grid;
+                    grid-template-columns: repeat(4, 1fr);
+                    gap: 15px;
+                    margin-bottom: 30px;
+                }
+                .stat-box {
+                    background: #f8fafc;
+                    padding: 15px;
+                    border-radius: 8px;
+                    border: 1px solid #e2e8f0;
+                }
+                .stat-label {
+                    font-size: 12px;
+                    color: #64748b;
+                    margin-bottom: 5px;
+                }
+                .stat-value {
+                    font-size: 20px;
+                    font-weight: 700;
+                    color: #0f172a;
+                }
+                .charts-section {
+                    margin-bottom: 30px;
+                    page-break-inside: avoid;
+                }
+                .chart-container {
+                    margin-bottom: 25px;
+                    text-align: center;
+                }
+                .chart-title {
+                    font-size: 16px;
+                    font-weight: 600;
+                    color: #334155;
+                    margin-bottom: 10px;
+                }
+                .chart-image {
+                    max-width: 100%;
+                    height: auto;
+                    border: 1px solid #e2e8f0;
+                    border-radius: 8px;
+                }
+                .table-section {
+                    margin-top: 30px;
+                    page-break-inside: avoid;
+                }
+                .table-title {
+                    font-size: 16px;
+                    font-weight: 600;
+                    color: #334155;
+                    margin-bottom: 10px;
+                }
+                table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    font-size: 12px;
+                }
+                th {
+                    background: #f1f5f9;
+                    padding: 10px;
+                    text-align: left;
+                    font-weight: 600;
+                    color: #334155;
+                    border: 1px solid #cbd5e1;
+                }
+                td {
+                    padding: 8px 10px;
+                    border: 1px solid #cbd5e1;
+                    color: #475569;
+                }
+                .footer {
+                    margin-top: 40px;
+                    padding-top: 20px;
+                    border-top: 1px solid #e2e8f0;
+                    font-size: 11px;
+                    color: #94a3b8;
+                    text-align: center;
+                }
+                @media print {
+                    body { padding: 15px; }
+                    .stats-section { break-inside: avoid; }
+                    .charts-section { break-inside: avoid; }
+                    .table-section { break-inside: avoid; }
+                }
+            </style>
+        </head>
+        <body>
+            <div class="header">
+                <h1>Humeen ERP/MES</h1>
+                <h2>${reportName}</h2>
+                <p>Generated on: ${new Date().toLocaleString('en-IN', { 
+                    day: '2-digit', month: 'long', year: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                })}</p>
+                <p>Period: ${dateRange}</p>
+            </div>
+            
+            <div class="company-info">
+                <div><strong>Company:</strong> Humeen Garments Pvt Ltd</div>
+                <div><strong>Report ID:</strong> ${reportType.toUpperCase()}-${Date.now()}</div>
+                <div><strong>Generated By:</strong> System Administrator</div>
+            </div>
+            
+            <div class="stats-section">
+                ${getStatsHTML()}
+            </div>
+            
+            <div class="charts-section">
+                <div class="chart-container">
+                    <div class="chart-title">${document.getElementById('chart1Title').textContent}</div>
+                    <img class="chart-image" src="${chart1Image}" alt="Chart 1" style="max-height: 250px;">
+                </div>
+                <div class="chart-container">
+                    <div class="chart-title">${document.getElementById('chart2Title').textContent}</div>
+                    <img class="chart-image" src="${chart2Image}" alt="Chart 2" style="max-height: 250px;">
+                </div>
+            </div>
+            
+            <div class="table-section">
+                <div class="table-title">${document.getElementById('reportTableTitle').textContent}</div>
+                <table>
+                    <thead>
+                        <tr>
+                            ${tableHeaders.map(header => `<th>${header}</th>`).join('')}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${tableRows.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="footer">
+                <p>This is a system-generated report. For any queries, please contact the system administrator.</p>
+                <p>Page 1 of 1</p>
+            </div>
+        </body>
+        </html>
+    `;
+    
+    printWindow.document.write(htmlContent);
+    printWindow.document.close();
+    
+    // Wait for images to load then print
+    setTimeout(() => {
+        printWindow.print();
+        // Keep the window open after print dialog closes
+        setTimeout(() => printWindow.close(), 1000);
+    }, 500);
+}
+
+// Export to Excel (CSV format)
+async function exportToExcel(reportType, reportName, period) {
+    // Get table data
+    const tableHeaders = getTableHeaders();
+    const tableRows = getTableRows();
+    
+    // Prepare CSV content
+    let csvContent = '';
+    
+    // Add report header
+    csvContent += `"Humeen ERP/MES - ${reportName}"\n`;
+    csvContent += `"Generated on: ${new Date().toLocaleString()}"\n`;
+    csvContent += `"Period: ${getDateRangeDisplay(period)}"\n\n`;
+    
+    // Add statistics summary
+    csvContent += `"Statistics Summary"\n`;
+    const stats = getStatsData();
+    stats.forEach(stat => {
+        csvContent += `"${stat.label}","${stat.value}"\n`;
+    });
+    csvContent += '\n';
+    
+    // Add table headers
+    csvContent += tableHeaders.map(h => `"${h}"`).join(',') + '\n';
+    
+    // Add table rows
+    tableRows.forEach(row => {
+        csvContent += row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',') + '\n';
+    });
+    
+    // Add footer
+    csvContent += `\n"End of Report","Generated on: ${new Date().toLocaleString()}"`;
+    
+    // Create and download CSV file
+    const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' }); // Add BOM for UTF-8
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    const filename = `${reportType}_report_${new Date().toISOString().split('T')[0]}.csv`;
+    
+    link.href = url;
+    link.setAttribute('download', filename);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    
+    showSuccess(`Excel file downloaded: ${filename}`);
+}
+
+// Helper: Get chart as base64 image
+function getChartImage(chartId) {
+    return new Promise((resolve) => {
+        const canvas = document.getElementById(chartId);
+        if (canvas) {
+            // Convert canvas to base64 image
+            const imageData = canvas.toDataURL('image/png');
+            resolve(imageData);
+        } else {
+            resolve('');
+        }
+    });
+}
+
+// Helper: Get table headers
+function getTableHeaders() {
+    const headerRow = document.querySelector('#reportTableHeader tr');
+    if (!headerRow) return [];
+    
+    return Array.from(headerRow.querySelectorAll('th')).map(th => th.textContent.trim());
+}
+
+// Helper: Get table rows
+function getTableRows() {
+    const rows = document.querySelectorAll('#reportTableBody tr');
+    if (!rows.length) return [];
+    
+    return Array.from(rows).map(row => {
+        return Array.from(row.querySelectorAll('td')).map(td => td.textContent.trim());
+    }).filter(row => row.length > 0 && !row[0].includes('No data available'));
+}
+
+// Helper: Get stats data
+function getStatsData() {
+    const stats = [];
+    for (let i = 1; i <= 4; i++) {
+        const statElement = document.getElementById(`stat${i}`);
+        const statCard = statElement?.closest('.stat-card-hover');
+        if (statCard) {
+            const label = statCard.querySelector('.text-sm.font-medium')?.textContent || '';
+            const value = statElement.textContent || '';
+            stats.push({ label, value });
+        }
+    }
+    return stats;
+}
+
+// Helper: Get stats HTML for PDF
+function getStatsHTML() {
+    let html = '';
+    for (let i = 1; i <= 4; i++) {
+        const statElement = document.getElementById(`stat${i}`);
+        const statCard = statElement?.closest('.stat-card-hover');
+        if (statCard) {
+            const label = statCard.querySelector('.text-sm.font-medium')?.textContent || '';
+            const value = statElement.textContent || '';
+            html += `
+                <div class="stat-box">
+                    <div class="stat-label">${label}</div>
+                    <div class="stat-value">${value}</div>
+                </div>
+            `;
+        }
+    }
+    return html;
+}
+
+// Helper: Get date range display
+function getDateRangeDisplay(period) {
+    const today = new Date();
+    const endDate = formatDate(today.toISOString());
+    
+    let startDate;
+    switch(period) {
+        case 'today':
+            return formatDate(today.toISOString());
+        case 'week':
+            const weekAgo = new Date();
+            weekAgo.setDate(today.getDate() - 7);
+            startDate = formatDate(weekAgo.toISOString());
+            break;
+        case 'month':
+            const monthAgo = new Date();
+            monthAgo.setMonth(today.getMonth() - 1);
+            startDate = formatDate(monthAgo.toISOString());
+            break;
+        case 'quarter':
+            const quarterAgo = new Date();
+            quarterAgo.setMonth(today.getMonth() - 3);
+            startDate = formatDate(quarterAgo.toISOString());
+            break;
+        case 'year':
+            const yearAgo = new Date();
+            yearAgo.setFullYear(today.getFullYear() - 1);
+            startDate = formatDate(yearAgo.toISOString());
+            break;
+        case 'custom':
+            const customStart = document.getElementById('startDate').value;
+            const customEnd = document.getElementById('endDate').value;
+            return `${formatDate(customStart)} to ${formatDate(customEnd)}`;
+        default:
+            return 'All Time';
+    }
+    
+    return `${startDate} to ${formatDate(today.toISOString())}`;
 }
 
 // Show loading state
