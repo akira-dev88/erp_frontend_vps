@@ -1,168 +1,274 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Garment ERP - Cutting Room</title>
-    <link rel="stylesheet" href="css/style.css">
+    <title>Garment ERP | Cutting Room</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        .modal-transition {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .tab-transition {
+            transition: all 0.3s ease;
+        }
+        .table-row-hover:hover {
+            background-color: #f8fafc;
+        }
+        .efficiency-low {
+            color: #ef4444;
+        }
+    </style>
 </head>
-
-<body>
-    <header class="header">
-        <div class="header-content">
-            <div class="logo">
-                <span>🧵</span>
-                <h1>Garment ERP/MES</h1>
+<body class="bg-slate-50">
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="h-10 w-10 bg-indigo-600 rounded-lg flex items-center justify-center">
+                        <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-slate-900">Garment ERP/MES</h1>
+                        <p class="text-sm text-slate-500">Cutting Room Management</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-6">
+                    <div class="flex items-center space-x-3">
+                        <svg class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span class="text-sm font-medium text-slate-600" id="currentDateTime"></span>
+                    </div>
+                    <div class="h-8 w-8 bg-slate-100 rounded-full flex items-center justify-center">
+                        <svg class="h-5 w-5 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                    </div>
+                </div>
             </div>
-            <div class="date-time" id="currentDateTime"></div>
         </div>
     </header>
 
-    <nav class="nav">
-        <ul class="nav-menu">
-            <li class="nav-item">
-                <a href="dashboard.html" class="nav-link">
-                    <span>📊</span> Dashboard
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-slate-200">
+        <div class="px-6">
+            <div class="flex space-x-1 overflow-x-auto py-2">
+                <a href="dashboard.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                    </svg>
+                    <span>Dashboard</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="buyers.html" class="nav-link">
-                    <span>🏢</span> Buyers
+                <a href="buyers.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                    </svg>
+                    <span>Buyers</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="styles.html" class="nav-link">
-                    <span>👕</span> Styles
+                <a href="styles.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+                    </svg>
+                    <span>Styles</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="orders.html" class="nav-link">
-                    <span>📋</span> Orders
+                <a href="orders.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                    <span>Orders</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="fabric.html" class="nav-link">
-                    <span>🧶</span> Fabric
+                <a href="fabric.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                    </svg>
+                    <span>Fabric</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="cutting.html" class="nav-link active">
-                    <span>✂️</span> Cutting
+                <a href="cutting.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg bg-indigo-50 text-indigo-600 font-medium">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z" />
+                    </svg>
+                    <span>Cutting</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="sewing.html" class="nav-link">
-                    <span>🪡</span> Sewing
+                <a href="sewing.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>Sewing</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="bundles.html" class="nav-link">
-                    <span>🔖</span> Bundles
+                <a href="bundles.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                    </svg>
+                    <span>Bundles</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="quality.html" class="nav-link">
-                    <span>✅</span> Quality
+                <a href="quality.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                    </svg>
+                    <span>Quality</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="packing.html" class="nav-link">
-                    <span>📦</span> Packing
+                <a href="packing.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                    </svg>
+                    <span>Packing</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="dispatch.html" class="nav-link">
-                    <span>🚚</span> Dispatch
+                <a href="dispatch.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                    </svg>
+                    <span>Dispatch</span>
                 </a>
-            </li>
-
-            <li class="nav-item">
-                <a href="reports.html" class="nav-link">
-                    <span>🚚</span> Reports
+                <a href="reports.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span>Reports</span>
                 </a>
-            </li>
-        </ul>
+            </div>
+        </div>
     </nav>
 
-    <main class="container">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
-            <h1 style="font-size: 1.875rem; font-weight: 600;">Cutting Room</h1>
+    <!-- Main Content -->
+    <main class="p-6">
+        <!-- Header with actions -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
             <div>
-                <button class="btn btn-primary" onclick="openMarkerModal()">
-                    <span>📐</span> Create Marker
+                <h1 class="text-2xl font-bold text-slate-900">Cutting Room</h1>
+                <p class="text-sm text-slate-500 mt-1">Manage markers, spreading, cutting and panel inspection</p>
+            </div>
+            <div class="flex space-x-3">
+                <button onclick="openMarkerModal()" class="inline-flex items-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">
+                    <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    Create Marker
                 </button>
-                <button class="btn" onclick="openSpreadingModal()" style="margin-left: 0.5rem;">
-                    <span>📏</span> Record Spreading
+                <button onclick="openSpreadingModal()" class="inline-flex items-center px-4 py-2 bg-white border border-slate-200 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 transition-colors">
+                    <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                    </svg>
+                    Record Spreading
                 </button>
             </div>
         </div>
 
         <!-- Cutting Stats -->
-        <div class="stats-grid" id="cuttingStats">
-            <div class="stat-card">
-                <div class="stat-info">
-                    <h3>Approved Markers</h3>
-                    <div class="stat-number" id="approvedMarkers">0</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+            <div class="bg-white rounded-xl border border-slate-200 p-6 hover:shadow-lg transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Approved Markers</p>
+                        <p class="text-2xl font-bold text-slate-900 mt-1" id="approvedMarkers">0</p>
+                        <p class="text-xs text-emerald-600 mt-1">Ready for production</p>
+                    </div>
+                    <div class="h-12 w-12 bg-emerald-50 rounded-lg flex items-center justify-center">
+                        <svg class="h-6 w-6 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
                 </div>
-                <div class="stat-icon">📐</div>
             </div>
-            <div class="stat-card">
-                <div class="stat-info">
-                    <h3>Today's Spreads</h3>
-                    <div class="stat-number" id="todaySpreads">0</div>
+
+            <div class="bg-white rounded-xl border border-slate-200 p-6 hover:shadow-lg transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Today's Spreads</p>
+                        <p class="text-2xl font-bold text-slate-900 mt-1" id="todaySpreads">0</p>
+                        <p class="text-xs text-blue-600 mt-1">+12% vs yesterday</p>
+                    </div>
+                    <div class="h-12 w-12 bg-blue-50 rounded-lg flex items-center justify-center">
+                        <svg class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                        </svg>
+                    </div>
                 </div>
-                <div class="stat-icon">📏</div>
             </div>
-            <div class="stat-card">
-                <div class="stat-info">
-                    <h3>Today's Cuts</h3>
-                    <div class="stat-number" id="todayCuts">0</div>
+
+            <div class="bg-white rounded-xl border border-slate-200 p-6 hover:shadow-lg transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Today's Cuts</p>
+                        <p class="text-2xl font-bold text-slate-900 mt-1" id="todayCuts">0</p>
+                        <p class="text-xs text-indigo-600 mt-1">8 bundles completed</p>
+                    </div>
+                    <div class="h-12 w-12 bg-indigo-50 rounded-lg flex items-center justify-center">
+                        <svg class="h-6 w-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z" />
+                        </svg>
+                    </div>
                 </div>
-                <div class="stat-icon">✂️</div>
             </div>
-            <div class="stat-card">
-                <div class="stat-info">
-                    <h3>Reject Rate</h3>
-                    <div class="stat-number" id="rejectRate">0%</div>
+
+            <div class="bg-white rounded-xl border border-slate-200 p-6 hover:shadow-lg transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Reject Rate</p>
+                        <p class="text-2xl font-bold text-slate-900 mt-1" id="rejectRate">0%</p>
+                        <p class="text-xs text-amber-600 mt-1">Below target 2%</p>
+                    </div>
+                    <div class="h-12 w-12 bg-amber-50 rounded-lg flex items-center justify-center">
+                        <svg class="h-6 w-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
                 </div>
-                <div class="stat-icon">⚠️</div>
             </div>
         </div>
 
         <!-- Tabs -->
-        <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
-            <button class="btn btn-primary" onclick="switchTab('markers')" id="tabMarkersBtn">CAD Markers</button>
-            <button class="btn" onclick="switchTab('spreading')" id="tabSpreadingBtn">Spreading</button>
-            <button class="btn" onclick="switchTab('cutting')" id="tabCuttingBtn">Cutting</button>
-            <button class="btn" onclick="switchTab('inspection')" id="tabInspectionBtn">Panel Inspection</button>
+        <div class="border-b border-slate-200 mb-6">
+            <nav class="flex space-x-4">
+                <button onclick="switchTab('markers')" id="tabMarkersBtn" class="px-4 py-2 text-sm font-medium border-b-2 border-indigo-600 text-indigo-600">
+                    CAD Markers
+                </button>
+                <button onclick="switchTab('spreading')" id="tabSpreadingBtn" class="px-4 py-2 text-sm font-medium text-slate-500 hover:text-slate-700">
+                    Spreading
+                </button>
+                <button onclick="switchTab('cutting')" id="tabCuttingBtn" class="px-4 py-2 text-sm font-medium text-slate-500 hover:text-slate-700">
+                    Cutting
+                </button>
+                <button onclick="switchTab('inspection')" id="tabInspectionBtn" class="px-4 py-2 text-sm font-medium text-slate-500 hover:text-slate-700">
+                    Panel Inspection
+                </button>
+            </nav>
         </div>
 
         <!-- Markers Tab -->
         <div id="markersTab" class="tab-content">
-            <div class="card">
-                <div class="card-header">
-                    <h2 class="card-title">CAD Markers</h2>
-                    <span id="markersCount" style="color: #6b7280;"></span>
+            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-200 bg-slate-50">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-semibold text-slate-900">CAD Markers</h2>
+                        <span class="text-sm text-slate-600" id="markersCount">0 markers</span>
+                    </div>
                 </div>
-                <div class="table-container">
-                    <table id="markersTable">
-                        <thead>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-slate-50 border-b border-slate-200">
                             <tr>
-                                <th>Marker ID</th>
-                                <th>PO Number</th>
-                                <th>Style</th>
-                                <th>Efficiency</th>
-                                <th>Ply Height</th>
-                                <th>Table Length</th>
-                                <th>Status</th>
-                                <th>Created</th>
-                                <th>Actions</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Marker ID</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">PO Number</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Style</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Efficiency</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Ply Height</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Table Length</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Created</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
                             </tr>
                         </thead>
-                        <tbody id="markersBody">
+                        <tbody id="markersBody" class="divide-y divide-slate-100">
                             <tr>
-                                <td colspan="9" style="text-align: center;">Loading...</td>
+                                <td colspan="9" class="px-6 py-8 text-center text-sm text-slate-500">Loading...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -171,30 +277,32 @@
         </div>
 
         <!-- Spreading Tab -->
-        <div id="spreadingTab" class="tab-content" style="display: none;">
-            <div class="card">
-                <div class="card-header">
-                    <h2 class="card-title">Spreading Records</h2>
-                    <span id="spreadingCount" style="color: #6b7280;"></span>
+        <div id="spreadingTab" class="tab-content hidden">
+            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-200 bg-slate-50">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-semibold text-slate-900">Spreading Records</h2>
+                        <span class="text-sm text-slate-600" id="spreadingCount">0 records</span>
+                    </div>
                 </div>
-                <div class="table-container">
-                    <table id="spreadingTable">
-                        <thead>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-slate-50 border-b border-slate-200">
                             <tr>
-                                <th>Spreading ID</th>
-                                <th>Marker</th>
-                                <th>Table No</th>
-                                <th>Actual Plies</th>
-                                <th>Planned Plies</th>
-                                <th>Length (m)</th>
-                                <th>Operator</th>
-                                <th>Date</th>
-                                <th>Actions</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Spreading ID</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Marker</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Table No</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Actual Plies</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Planned Plies</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Length (m)</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Operator</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Date</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
                             </tr>
                         </thead>
-                        <tbody id="spreadingBody">
+                        <tbody id="spreadingBody" class="divide-y divide-slate-100">
                             <tr>
-                                <td colspan="9" style="text-align: center;">Loading...</td>
+                                <td colspan="9" class="px-6 py-8 text-center text-sm text-slate-500">Loading...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -203,30 +311,32 @@
         </div>
 
         <!-- Cutting Tab -->
-        <div id="cuttingTab" class="tab-content" style="display: none;">
-            <div class="card">
-                <div class="card-header">
-                    <h2 class="card-title">Cutting Records</h2>
-                    <span id="cuttingCount" style="color: #6b7280;"></span>
+        <div id="cuttingTab" class="tab-content hidden">
+            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-200 bg-slate-50">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-semibold text-slate-900">Cutting Records</h2>
+                        <span class="text-sm text-slate-600" id="cuttingCount">0 records</span>
+                    </div>
                 </div>
-                <div class="table-container">
-                    <table id="cuttingTable">
-                        <thead>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-slate-50 border-b border-slate-200">
                             <tr>
-                                <th>Cutting ID</th>
-                                <th>Bundle</th>
-                                <th>Panel Count</th>
-                                <th>Marker Panels</th>
-                                <th>Rejects</th>
-                                <th>Machine</th>
-                                <th>Operator</th>
-                                <th>Time</th>
-                                <th>Actions</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Cutting ID</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Bundle</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Panel Count</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Marker Panels</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Rejects</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Machine</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Operator</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Time</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
                             </tr>
                         </thead>
-                        <tbody id="cuttingBody">
+                        <tbody id="cuttingBody" class="divide-y divide-slate-100">
                             <tr>
-                                <td colspan="9" style="text-align: center;">Loading...</td>
+                                <td colspan="9" class="px-6 py-8 text-center text-sm text-slate-500">Loading...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -235,30 +345,32 @@
         </div>
 
         <!-- Panel Inspection Tab -->
-        <div id="inspectionTab" class="tab-content" style="display: none;">
-            <div class="card">
-                <div class="card-header">
-                    <h2 class="card-title">Cut Panel Inspection</h2>
-                    <span id="inspectionCount" style="color: #6b7280;"></span>
+        <div id="inspectionTab" class="tab-content hidden">
+            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-200 bg-slate-50">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-semibold text-slate-900">Cut Panel Inspection</h2>
+                        <span class="text-sm text-slate-600" id="inspectionCount">0 inspections</span>
+                    </div>
                 </div>
-                <div class="table-container">
-                    <table id="inspectionTable">
-                        <thead>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-slate-50 border-b border-slate-200">
                             <tr>
-                                <th>Bundle ID</th>
-                                <th>Total Panels</th>
-                                <th>Defects</th>
-                                <th>Defect %</th>
-                                <th>Rework</th>
-                                <th>Reject</th>
-                                <th>Status</th>
-                                <th>Inspector</th>
-                                <th>Actions</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Bundle ID</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Panels</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Defects</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Defect %</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Rework</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Reject</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Inspector</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
                             </tr>
                         </thead>
-                        <tbody id="inspectionBody">
+                        <tbody id="inspectionBody" class="divide-y divide-slate-100">
                             <tr>
-                                <td colspan="9" style="text-align: center;">Loading...</td>
+                                <td colspan="9" class="px-6 py-8 text-center text-sm text-slate-500">Loading...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -268,218 +380,253 @@
     </main>
 
     <!-- Create Marker Modal -->
-    <div id="markerModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Create CAD Marker</h2>
-                <span class="close" onclick="closeMarkerModal()">&times;</span>
-            </div>
-            <div class="modal-body">
-                <form id="markerForm" onsubmit="event.preventDefault();">
-                    <div class="form-group">
-                        <label class="form-label">PO Number *</label>
-                        <select id="markerPO" class="form-control" required>
-                            <option value="">Select PO</option>
-                        </select>
+    <div id="markerModal" class="fixed inset-0 z-50 hidden" aria-modal="true" role="dialog">
+        <div class="fixed inset-0 bg-black/50 transition-opacity" onclick="closeMarkerModal()"></div>
+        <div class="fixed inset-0 overflow-y-auto">
+            <div class="flex min-h-full items-center justify-center p-4">
+                <div class="relative bg-white rounded-xl shadow-xl w-full max-w-2xl transform transition-all opacity-0 scale-95" id="markerModalContent">
+                    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+                        <h2 class="text-xl font-semibold text-slate-900">Create CAD Marker</h2>
+                        <button onclick="closeMarkerModal()" class="text-slate-400 hover:text-slate-500 transition-colors">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
                     </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Marker Name</label>
-                        <input type="text" id="markerName" class="form-control" placeholder="e.g., Main Marker">
+                    
+                    <div class="px-6 py-4">
+                        <form id="markerForm" onsubmit="event.preventDefault();" class="space-y-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">PO Number *</label>
+                                    <select id="markerPO" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required>
+                                        <option value="">Select PO</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Marker Name</label>
+                                    <input type="text" id="markerName" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" placeholder="e.g., Main Marker">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Efficiency (%) *</label>
+                                    <input type="number" id="efficiency" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" min="0" max="100" step="0.1" required>
+                                    <p class="text-xs text-slate-500 mt-1">Minimum 82% required</p>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Ply Height *</label>
+                                    <input type="number" id="plyHeight" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" min="1" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Table Length (m) *</label>
+                                    <input type="number" id="tableLength" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" min="1" step="0.1" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Fabric Width (inches) *</label>
+                                    <input type="number" id="fabricWidth" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" min="20" max="120" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Created By</label>
+                                    <input type="text" id="markerCreatedBy" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" value="CAD-001">
+                                </div>
+                            </div>
+                        </form>
                     </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Efficiency (%) *</label>
-                        <input type="number" id="efficiency" class="form-control" min="0" max="100" step="0.1" required>
-                        <small>Minimum 82% required</small>
+                    
+                    <div class="flex items-center justify-end space-x-3 px-6 py-4 border-t border-slate-200 bg-slate-50 rounded-b-xl">
+                        <button onclick="closeMarkerModal()" class="px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-800 transition-colors">Cancel</button>
+                        <button onclick="createMarker()" class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">Create Marker</button>
                     </div>
-
-                    <div class="row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                        <div class="form-group">
-                            <label class="form-label">Ply Height *</label>
-                            <input type="number" id="plyHeight" class="form-control" min="1" required>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Table Length (m) *</label>
-                            <input type="number" id="tableLength" class="form-control" min="1" step="0.1" required>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Fabric Width (inches) *</label>
-                        <input type="number" id="fabricWidth" class="form-control" min="20" max="120" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Created By</label>
-                        <input type="text" id="markerCreatedBy" class="form-control" value="CAD-001">
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button class="btn" onclick="closeMarkerModal()">Cancel</button>
-                <button class="btn btn-primary" onclick="createMarker()">Create Marker</button>
+                </div>
             </div>
         </div>
     </div>
 
     <!-- Record Spreading Modal -->
-    <div id="spreadingModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Record Spreading</h2>
-                <span class="close" onclick="closeSpreadingModal()">&times;</span>
-            </div>
-            <div class="modal-body">
-                <form id="spreadingForm" onsubmit="event.preventDefault();">
-                    <div class="form-group">
-                        <label class="form-label">Marker *</label>
-                        <select id="spreadingMarker" class="form-control" required>
-                            <option value="">Select Marker</option>
-                        </select>
+    <div id="spreadingModal" class="fixed inset-0 z-50 hidden" aria-modal="true" role="dialog">
+        <div class="fixed inset-0 bg-black/50 transition-opacity" onclick="closeSpreadingModal()"></div>
+        <div class="fixed inset-0 overflow-y-auto">
+            <div class="flex min-h-full items-center justify-center p-4">
+                <div class="relative bg-white rounded-xl shadow-xl w-full max-w-2xl transform transition-all opacity-0 scale-95" id="spreadingModalContent">
+                    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+                        <h2 class="text-xl font-semibold text-slate-900">Record Spreading</h2>
+                        <button onclick="closeSpreadingModal()" class="text-slate-400 hover:text-slate-500 transition-colors">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
                     </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Table Number *</label>
-                        <input type="text" id="tableNo" class="form-control" required>
+                    
+                    <div class="px-6 py-4">
+                        <form id="spreadingForm" onsubmit="event.preventDefault();" class="space-y-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Marker *</label>
+                                    <select id="spreadingMarker" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required>
+                                        <option value="">Select Marker</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Table Number *</label>
+                                    <input type="text" id="tableNo" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Actual Plies *</label>
+                                    <input type="number" id="actualPlies" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" min="1" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Planned Plies *</label>
+                                    <input type="number" id="plannedPlies" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" min="1" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Length Consumed (m) *</label>
+                                    <input type="number" id="lengthConsumed" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" min="0.1" step="0.1" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Operator ID</label>
+                                    <input type="text" id="spreadingOperator" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" value="OP-001">
+                                </div>
+                            </div>
+                        </form>
                     </div>
-
-                    <div class="row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                        <div class="form-group">
-                            <label class="form-label">Actual Plies *</label>
-                            <input type="number" id="actualPlies" class="form-control" min="1" required>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Planned Plies *</label>
-                            <input type="number" id="plannedPlies" class="form-control" min="1" required>
-                        </div>
+                    
+                    <div class="flex items-center justify-end space-x-3 px-6 py-4 border-t border-slate-200 bg-slate-50 rounded-b-xl">
+                        <button onclick="closeSpreadingModal()" class="px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-800 transition-colors">Cancel</button>
+                        <button onclick="recordSpreading()" class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">Record Spreading</button>
                     </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Length Consumed (m) *</label>
-                        <input type="number" id="lengthConsumed" class="form-control" min="0.1" step="0.1" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Operator ID</label>
-                        <input type="text" id="spreadingOperator" class="form-control" value="OP-001">
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button class="btn" onclick="closeSpreadingModal()">Cancel</button>
-                <button class="btn btn-primary" onclick="recordSpreading()">Record Spreading</button>
+                </div>
             </div>
         </div>
     </div>
 
     <!-- Record Cutting Modal -->
-    <div id="cuttingRecordModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Record Cutting</h2>
-                <span class="close" onclick="closeCuttingRecordModal()">&times;</span>
-            </div>
-            <div class="modal-body">
-                <form id="cuttingRecordForm" onsubmit="event.preventDefault();">
-                    <div class="form-group">
-                        <label class="form-label">Bundle *</label>
-                        <select id="cuttingBundle" class="form-control" required>
-                            <option value="">Select Bundle</option>
-                        </select>
+    <div id="cuttingRecordModal" class="fixed inset-0 z-50 hidden" aria-modal="true" role="dialog">
+        <div class="fixed inset-0 bg-black/50 transition-opacity" onclick="closeCuttingRecordModal()"></div>
+        <div class="fixed inset-0 overflow-y-auto">
+            <div class="flex min-h-full items-center justify-center p-4">
+                <div class="relative bg-white rounded-xl shadow-xl w-full max-w-2xl transform transition-all opacity-0 scale-95" id="cuttingRecordModalContent">
+                    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+                        <h2 class="text-xl font-semibold text-slate-900">Record Cutting</h2>
+                        <button onclick="closeCuttingRecordModal()" class="text-slate-400 hover:text-slate-500 transition-colors">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
                     </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Spreading Record *</label>
-                        <select id="cuttingSpreading" class="form-control" required>
-                            <option value="">Select Spreading</option>
-                        </select>
+                    
+                    <div class="px-6 py-4">
+                        <form id="cuttingRecordForm" onsubmit="event.preventDefault();" class="space-y-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Bundle *</label>
+                                    <select id="cuttingBundle" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required>
+                                        <option value="">Select Bundle</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Spreading Record *</label>
+                                    <select id="cuttingSpreading" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required>
+                                        <option value="">Select Spreading</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Panel Count *</label>
+                                    <input type="number" id="panelCount" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" min="1" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Marker Panel Count *</label>
+                                    <input type="number" id="markerPanelCount" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" min="1" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Reject Panels</label>
+                                    <input type="number" id="rejectPanels" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" min="0" value="0">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Machine</label>
+                                    <select id="cuttingMachine" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                                        <option value="">Select Machine</option>
+                                        <option value="1">Cutting Machine 1</option>
+                                        <option value="2">Cutting Machine 2</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Operator ID</label>
+                                    <input type="text" id="cuttingOperator" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" value="CUT-001">
+                                </div>
+                            </div>
+                        </form>
                     </div>
-
-                    <div class="row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                        <div class="form-group">
-                            <label class="form-label">Panel Count *</label>
-                            <input type="number" id="panelCount" class="form-control" min="1" required>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Marker Panel Count *</label>
-                            <input type="number" id="markerPanelCount" class="form-control" min="1" required>
-                        </div>
+                    
+                    <div class="flex items-center justify-end space-x-3 px-6 py-4 border-t border-slate-200 bg-slate-50 rounded-b-xl">
+                        <button onclick="closeCuttingRecordModal()" class="px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-800 transition-colors">Cancel</button>
+                        <button onclick="recordCutting()" class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">Record Cutting</button>
                     </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Reject Panels</label>
-                        <input type="number" id="rejectPanels" class="form-control" min="0" value="0">
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Machine</label>
-                        <select id="cuttingMachine" class="form-control">
-                            <option value="">Select Machine</option>
-                            <option value="1">Cutting Machine 1</option>
-                            <option value="2">Cutting Machine 2</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Operator ID</label>
-                        <input type="text" id="cuttingOperator" class="form-control" value="CUT-001">
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button class="btn" onclick="closeCuttingRecordModal()">Cancel</button>
-                <button class="btn btn-primary" onclick="recordCutting()">Record Cutting</button>
+                </div>
             </div>
         </div>
     </div>
 
     <!-- Panel Inspection Modal -->
-    <div id="panelInspectionModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Cut Panel Inspection</h2>
-                <span class="close" onclick="closePanelInspectionModal()">&times;</span>
-            </div>
-            <div class="modal-body">
-                <form id="panelInspectionForm" onsubmit="event.preventDefault();">
-                    <input type="hidden" id="inspectionBundleId">
-
-                    <div class="form-group">
-                        <label class="form-label">Total Panels *</label>
-                        <input type="number" id="totalPanels" class="form-control" min="1" required>
+    <div id="panelInspectionModal" class="fixed inset-0 z-50 hidden" aria-modal="true" role="dialog">
+        <div class="fixed inset-0 bg-black/50 transition-opacity" onclick="closePanelInspectionModal()"></div>
+        <div class="fixed inset-0 overflow-y-auto">
+            <div class="flex min-h-full items-center justify-center p-4">
+                <div class="relative bg-white rounded-xl shadow-xl w-full max-w-2xl transform transition-all opacity-0 scale-95" id="panelInspectionModalContent">
+                    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+                        <h2 class="text-xl font-semibold text-slate-900">Cut Panel Inspection</h2>
+                        <button onclick="closePanelInspectionModal()" class="text-slate-400 hover:text-slate-500 transition-colors">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
                     </div>
+                    
+                    <div class="px-6 py-4">
+                        <form id="panelInspectionForm" onsubmit="event.preventDefault();" class="space-y-4">
+                            <input type="hidden" id="inspectionBundleId">
+                            
+                            <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
+                                <div class="flex items-center space-x-2">
+                                    <svg class="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <span class="text-sm text-blue-700">Defect rate &lt;2%: APPROVED, &lt;5%: REWORK, &gt;5%: REJECTED</span>
+                                </div>
+                            </div>
 
-                    <div class="form-group">
-                        <label class="form-label">Defect Count *</label>
-                        <input type="number" id="defectCount" class="form-control" min="0" required>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Total Panels *</label>
+                                    <input type="number" id="totalPanels" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" min="1" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Defect Count *</label>
+                                    <input type="number" id="defectCount" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" min="0" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Rework Quantity</label>
+                                    <input type="number" id="reworkQty" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" min="0" value="0">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Reject Quantity</label>
+                                    <input type="number" id="rejectQty" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" min="0" value="0">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Inspector ID</label>
+                                    <input type="text" id="panelInspector" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" value="QC-001">
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Remarks</label>
+                                    <textarea id="panelRemarks" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" rows="2"></textarea>
+                                </div>
+                            </div>
+                        </form>
                     </div>
-
-                    <div class="row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                        <div class="form-group">
-                            <label class="form-label">Rework Quantity</label>
-                            <input type="number" id="reworkQty" class="form-control" min="0" value="0">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Reject Quantity</label>
-                            <input type="number" id="rejectQty" class="form-control" min="0" value="0">
-                        </div>
+                    
+                    <div class="flex items-center justify-end space-x-3 px-6 py-4 border-t border-slate-200 bg-slate-50 rounded-b-xl">
+                        <button onclick="closePanelInspectionModal()" class="px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-800 transition-colors">Cancel</button>
+                        <button onclick="submitPanelInspection()" class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">Submit Inspection</button>
                     </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Inspector ID</label>
-                        <input type="text" id="panelInspector" class="form-control" value="QC-001">
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Remarks</label>
-                        <textarea id="panelRemarks" class="form-control" rows="2"></textarea>
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button class="btn" onclick="closePanelInspectionModal()">Cancel</button>
-                <button class="btn btn-primary" onclick="submitPanelInspection()">Submit Inspection</button>
+                </div>
             </div>
         </div>
     </div>
@@ -487,5 +634,4 @@
     <script src="js/api.js"></script>
     <script src="js/cutting.js"></script>
 </body>
-
 </html>

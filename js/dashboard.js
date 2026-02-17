@@ -4,10 +4,8 @@ let orderProgressChart, stageChart, defectChart;
 // Initialize dashboard
 async function initDashboard() {
     try {
-        // Show loading states
         showLoading();
 
-        // Fetch all dashboard data
         const [summary, progress, defectAnalysis, workflow] = await Promise.all([
             API.getDashboardSummary(),
             API.getOrderProgressChart(),
@@ -15,19 +13,13 @@ async function initDashboard() {
             API.getWorkflow()
         ]);
 
-        // Update stats
         updateStats(summary.data);
-        
-        // Update charts
         updateOrderProgressChart(progress.data);
         updateStageDistributionChart(summary.data.stage_distribution);
         updateDefectChart(defectAnalysis.data);
-        
-        // Update tables
         updateRecentOrdersTable(summary.data.recent_orders || []);
         updateBundlesTable(summary.data.stage_distribution || []);
 
-        // Setup event listeners
         setupEventListeners();
 
     } catch (error) {
@@ -36,12 +28,34 @@ async function initDashboard() {
     }
 }
 
-// Update statistics cards
+// Update statistics cards with animation
 function updateStats(data) {
-    document.getElementById('totalOrders').textContent = data.orders?.total || 0;
-    document.getElementById('inProduction').textContent = data.orders?.in_production || 0;
-    document.getElementById('completedOrders').textContent = data.orders?.completed || 0;
-    document.getElementById('todayOutput').textContent = data.today_production?.total_output || 0;
+    animateNumber('totalOrders', data.orders?.total || 0);
+    animateNumber('inProduction', data.orders?.in_production || 0);
+    animateNumber('completedOrders', data.orders?.completed || 0);
+    animateNumber('todayOutput', data.today_production?.total_output || 0);
+}
+
+// Animate number counting
+function animateNumber(elementId, finalValue) {
+    const element = document.getElementById(elementId);
+    const startValue = parseInt(element.textContent) || 0;
+    const duration = 1000;
+    const startTime = performance.now();
+
+    function updateNumber(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const currentValue = Math.floor(startValue + (finalValue - startValue) * progress);
+        
+        element.textContent = currentValue.toLocaleString();
+
+        if (progress < 1) {
+            requestAnimationFrame(updateNumber);
+        }
+    }
+
+    requestAnimationFrame(updateNumber);
 }
 
 // Update order progress chart
@@ -62,8 +76,9 @@ function updateOrderProgressChart(data) {
             datasets: [{
                 label: 'Completion %',
                 data: progressData,
-                backgroundColor: '#2563eb',
-                borderRadius: 6
+                backgroundColor: '#4f46e5',
+                borderRadius: 8,
+                barPercentage: 0.6
             }]
         },
         options: {
@@ -72,15 +87,41 @@ function updateOrderProgressChart(data) {
             plugins: {
                 legend: {
                     display: false
+                },
+                tooltip: {
+                    backgroundColor: '#1e293b',
+                    titleColor: '#f8fafc',
+                    bodyColor: '#cbd5e1',
+                    padding: 12,
+                    cornerRadius: 8
                 }
             },
             scales: {
                 y: {
                     beginAtZero: true,
                     max: 100,
+                    grid: {
+                        color: '#e2e8f0',
+                        drawBorder: false
+                    },
                     title: {
                         display: true,
-                        text: 'Completion %'
+                        text: 'Completion %',
+                        color: '#64748b',
+                        font: {
+                            size: 12,
+                            weight: '500'
+                        }
+                    },
+                    ticks: {
+                        callback: function(value) {
+                            return value + '%';
+                        }
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
                     }
                 }
             }
@@ -106,9 +147,10 @@ function updateStageDistributionChart(data) {
             datasets: [{
                 data: bundleCounts,
                 backgroundColor: [
-                    '#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
+                    '#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
                     '#ec4899', '#14b8a6', '#f97316', '#6b7280', '#1e40af'
-                ]
+                ],
+                borderWidth: 0
             }]
         },
         options: {
@@ -116,13 +158,32 @@ function updateStageDistributionChart(data) {
             maintainAspectRatio: false,
             plugins: {
                 legend: {
-                    position: 'right',
+                    position: 'bottom',
                     labels: {
                         boxWidth: 12,
-                        padding: 15
+                        padding: 15,
+                        color: '#334155',
+                        font: {
+                            size: 12
+                        }
+                    }
+                },
+                tooltip: {
+                    backgroundColor: '#1e293b',
+                    titleColor: '#f8fafc',
+                    bodyColor: '#cbd5e1',
+                    callbacks: {
+                        label: function(context) {
+                            const label = context.label || '';
+                            const value = context.raw || 0;
+                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                            const percentage = Math.round((value / total) * 100);
+                            return `${label}: ${value} bundles (${percentage}%)`;
+                        }
                     }
                 }
-            }
+            },
+            cutout: '65%'
         }
     });
 }
@@ -157,17 +218,23 @@ function updateDefectChart(data) {
                 {
                     label: 'Critical',
                     data: criticalData,
-                    backgroundColor: '#ef4444'
+                    backgroundColor: '#ef4444',
+                    borderRadius: 6,
+                    barPercentage: 0.8
                 },
                 {
                     label: 'Major',
                     data: majorData,
-                    backgroundColor: '#f59e0b'
+                    backgroundColor: '#f59e0b',
+                    borderRadius: 6,
+                    barPercentage: 0.8
                 },
                 {
                     label: 'Minor',
                     data: minorData,
-                    backgroundColor: '#10b981'
+                    backgroundColor: '#10b981',
+                    borderRadius: 6,
+                    barPercentage: 0.8
                 }
             ]
         },
@@ -176,15 +243,43 @@ function updateDefectChart(data) {
             maintainAspectRatio: false,
             plugins: {
                 legend: {
-                    position: 'top'
+                    position: 'top',
+                    labels: {
+                        boxWidth: 12,
+                        padding: 15,
+                        color: '#334155',
+                        usePointStyle: true,
+                        pointStyle: 'circle'
+                    }
+                },
+                tooltip: {
+                    backgroundColor: '#1e293b',
+                    titleColor: '#f8fafc',
+                    bodyColor: '#cbd5e1',
+                    mode: 'index',
+                    intersect: false
                 }
             },
             scales: {
                 y: {
                     beginAtZero: true,
+                    grid: {
+                        color: '#e2e8f0',
+                        drawBorder: false
+                    },
                     title: {
                         display: true,
-                        text: 'Defect Count'
+                        text: 'Defect Count',
+                        color: '#64748b',
+                        font: {
+                            size: 12,
+                            weight: '500'
+                        }
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
                     }
                 }
             }
@@ -197,30 +292,30 @@ function updateRecentOrdersTable(orders) {
     const tbody = document.getElementById('recentOrdersBody');
     
     if (!orders || orders.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">No orders found</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-sm text-slate-500">No orders found</td></tr>';
         return;
     }
 
     tbody.innerHTML = orders.map(order => `
-        <tr onclick="viewOrderDetails('${order.po_number}')" style="cursor: pointer;">
-            <td><strong>${order.po_number}</strong></td>
-            <td>${order.buyer_name}</td>
-            <td>${order.style_code}</td>
-            <td>${order.order_quantity}</td>
-            <td style="width: 150px;">
-                <div style="display: flex; align-items: center; gap: 10px;">
-                    <div class="progress" style="flex: 1;">
-                        <div class="progress-bar" style="width: ${order.completion_percent || 0}%;"></div>
+        <tr onclick="viewOrderDetails('${order.po_number}')" class="hover:bg-slate-50 cursor-pointer transition-colors">
+            <td class="py-3 text-sm font-medium text-slate-900">${order.po_number}</td>
+            <td class="py-3 text-sm text-slate-600">${order.buyer_name}</td>
+            <td class="py-3 text-sm text-slate-600">${order.style_code}</td>
+            <td class="py-3 text-sm text-slate-600">${order.order_quantity}</td>
+            <td class="py-3">
+                <div class="flex items-center space-x-2">
+                    <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-indigo-600 rounded-full" style="width: ${order.completion_percent || 0}%;"></div>
                     </div>
-                    <span style="font-size: 0.875rem;">${order.completion_percent || 0}%</span>
+                    <span class="text-xs font-medium text-slate-600">${order.completion_percent || 0}%</span>
                 </div>
             </td>
-            <td>
-                <span class="badge badge-${getStatusBadgeClass(order.status)}">
+            <td class="py-3">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusBadgeClass(order.status)}">
                     ${order.status || 'PENDING'}
                 </span>
             </td>
-            <td>${formatDate(order.delivery_date)}</td>
+            <td class="py-3 text-sm text-slate-600">${formatDate(order.delivery_date)}</td>
         </tr>
     `).join('');
 }
@@ -230,21 +325,21 @@ function updateBundlesTable(stages) {
     const tbody = document.getElementById('bundlesBody');
     
     if (!stages || stages.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">No active bundles</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" class="py-8 text-center text-sm text-slate-500">No active bundles</td></tr>';
         return;
     }
 
     tbody.innerHTML = stages.map(stage => `
-        <tr>
-            <td>${stage.stage_name}</td>
-            <td>${stage.bundle_count || 0}</td>
-            <td>${stage.total_quantity || 0}</td>
-            <td style="width: 150px;">
-                <div style="display: flex; align-items: center; gap: 10px;">
-                    <div class="progress" style="flex: 1;">
-                        <div class="progress-bar" style="width: ${calculateStageProgress(stage.stage_code)}%;"></div>
+        <tr class="hover:bg-slate-50 transition-colors">
+            <td class="py-3 text-sm font-medium text-slate-900">${stage.stage_name}</td>
+            <td class="py-3 text-sm text-slate-600">${stage.bundle_count || 0}</td>
+            <td class="py-3 text-sm text-slate-600">${stage.total_quantity || 0}</td>
+            <td class="py-3">
+                <div class="flex items-center space-x-2">
+                    <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-indigo-600 rounded-full" style="width: ${calculateStageProgress(stage.stage_code)}%;"></div>
                     </div>
-                    <span style="font-size: 0.875rem;">${calculateStageProgress(stage.stage_code)}%</span>
+                    <span class="text-xs font-medium text-slate-600">${calculateStageProgress(stage.stage_code)}%</span>
                 </div>
             </td>
         </tr>
@@ -254,14 +349,14 @@ function updateBundlesTable(stages) {
 // Helper functions
 function getStatusBadgeClass(status) {
     const classes = {
-        'PENDING': 'warning',
-        'APPROVED': 'info',
-        'IN_PRODUCTION': 'primary',
-        'COMPLETED': 'success',
-        'SHIPPED': 'success',
-        'DELAYED': 'danger'
+        'PENDING': 'bg-amber-100 text-amber-800',
+        'APPROVED': 'bg-blue-100 text-blue-800',
+        'IN_PRODUCTION': 'bg-indigo-100 text-indigo-800',
+        'COMPLETED': 'bg-emerald-100 text-emerald-800',
+        'SHIPPED': 'bg-emerald-100 text-emerald-800',
+        'DELAYED': 'bg-red-100 text-red-800'
     };
-    return classes[status] || 'secondary';
+    return classes[status] || 'bg-slate-100 text-slate-800';
 }
 
 function formatDate(dateString) {
@@ -271,7 +366,7 @@ function formatDate(dateString) {
         day: '2-digit',
         month: '2-digit',
         year: 'numeric'
-    });
+    }).replace(/\//g, '-');
 }
 
 function calculateStageProgress(stageCode) {
@@ -285,32 +380,57 @@ function viewOrderDetails(poNumber) {
 }
 
 function showLoading() {
-    // Show loading spinners in tables
-    document.getElementById('recentOrdersBody').innerHTML = 
-        '<tr><td colspan="7" style="text-align: center;"><div class="spinner"></div> Loading...</td></tr>';
-    document.getElementById('bundlesBody').innerHTML = 
-        '<tr><td colspan="4" style="text-align: center;"><div class="spinner"></div> Loading...</td></tr>';
+    const loadingStates = [
+        { id: 'recentOrdersBody', cols: 7, text: 'Loading recent orders...' },
+        { id: 'bundlesBody', cols: 4, text: 'Loading bundle data...' }
+    ];
+
+    loadingStates.forEach(({ id, cols, text }) => {
+        const element = document.getElementById(id);
+        if (element) {
+            element.innerHTML = `
+                <tr>
+                    <td colspan="${cols}" class="py-8">
+                        <div class="flex items-center justify-center space-x-2">
+                            <svg class="animate-spin h-5 w-5 text-indigo-600" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            <span class="text-sm text-slate-500">${text}</span>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+    });
 }
 
 function showError(message) {
-    // Show error message
     const errorDiv = document.createElement('div');
-    errorDiv.className = 'alert alert-danger';
-    errorDiv.textContent = message;
-    document.querySelector('.container').prepend(errorDiv);
+    errorDiv.className = 'fixed top-20 right-6 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg shadow-lg z-50 animate-slide-in';
+    errorDiv.innerHTML = `
+        <div class="flex items-center space-x-2">
+            <svg class="h-5 w-5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span class="text-sm font-medium">${message}</span>
+        </div>
+    `;
     
-    setTimeout(() => errorDiv.remove(), 5000);
+    document.body.appendChild(errorDiv);
+    
+    setTimeout(() => {
+        errorDiv.remove();
+    }, 5000);
 }
 
 function setupEventListeners() {
-    // Order progress period change
-    document.getElementById('orderProgressPeriod').addEventListener('change', async (e) => {
+    document.getElementById('orderProgressPeriod')?.addEventListener('change', async (e) => {
         const progress = await API.getOrderProgressChart();
         updateOrderProgressChart(progress.data);
     });
 
-    // Defect period change
-    document.getElementById('defectPeriod').addEventListener('change', async (e) => {
+    document.getElementById('defectPeriod')?.addEventListener('change', async (e) => {
         const defectData = await API.getDefectAnalysis(e.target.value);
         updateDefectChart(defectData.data);
     });
@@ -319,8 +439,9 @@ function setupEventListeners() {
 // Update date/time
 function updateDateTime() {
     const now = new Date();
-    document.getElementById('currentDateTime').innerHTML = 
-        now.toLocaleDateString('en-IN', {
+    const element = document.getElementById('currentDateTime');
+    if (element) {
+        element.innerHTML = now.toLocaleDateString('en-IN', {
             weekday: 'long',
             year: 'numeric',
             month: 'long',
@@ -328,11 +449,12 @@ function updateDateTime() {
             hour: '2-digit',
             minute: '2-digit'
         });
+    }
 }
 
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', () => {
     updateDateTime();
-    setInterval(updateDateTime, 60000); // Update every minute
+    setInterval(updateDateTime, 60000);
     initDashboard();
 });

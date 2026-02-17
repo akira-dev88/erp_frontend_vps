@@ -1,52 +1,102 @@
 // frontend/js/sewing.js
-
 let currentTab = 'lines';
 let efficiencyChart;
 
 // Initialize sewing page
 async function initSewingPage() {
     try {
-        await loadSewingStats();
-        await loadProductionLines();
-        await loadOperationsMaster();
-        await loadOperators();
-        await loadMachines();
-        await loadRecentOperations();
-        await loadDropdownOptions();
+        showLoading();
+        await Promise.all([
+            loadSewingStats(),
+            loadProductionLines(),
+            loadOperationsMaster(),
+            loadOperators(),
+            loadMachines(),
+            loadRecentOperations(),
+            loadDropdownOptions()
+        ]);
         initEfficiencyChart();
+        setupSearchAndFilters();
     } catch (error) {
         console.error('Failed to initialize sewing page:', error);
         showError('Failed to load sewing data');
     }
 }
 
+// Show loading states
+function showLoading() {
+    const tables = ['linesBody', 'operationsBody', 'operatorsBody', 'machinesBody', 'recentOperationsBody'];
+    tables.forEach(tableId => {
+        const tbody = document.getElementById(tableId);
+        if (tbody) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="9" class="px-6 py-8">
+                        <div class="flex items-center justify-center space-x-2">
+                            <svg class="animate-spin h-5 w-5 text-indigo-600" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            <span class="text-sm text-slate-500">Loading...</span>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+    });
+}
+
 // Switch tabs
 function switchTab(tab) {
     currentTab = tab;
     
-    // Update button styles
-    document.getElementById('tabLinesBtn').className = tab === 'lines' ? 'btn btn-primary' : 'btn';
-    document.getElementById('tabOperationsBtn').className = tab === 'operations' ? 'btn btn-primary' : 'btn';
-    document.getElementById('tabOperatorsBtn').className = tab === 'operators' ? 'btn btn-primary' : 'btn';
-    document.getElementById('tabMachinesBtn').className = tab === 'machines' ? 'btn btn-primary' : 'btn';
-    
-    // Show/hide tabs
-    document.getElementById('linesTab').style.display = tab === 'lines' ? 'block' : 'none';
-    document.getElementById('operationsTab').style.display = tab === 'operations' ? 'block' : 'none';
-    document.getElementById('operatorsTab').style.display = tab === 'operators' ? 'block' : 'none';
-    document.getElementById('machinesTab').style.display = tab === 'machines' ? 'block' : 'none';
+    const tabs = ['lines', 'operations', 'operators', 'machines'];
+    tabs.forEach(t => {
+        const btn = document.getElementById(`tab${t.charAt(0).toUpperCase() + t.slice(1)}Btn`);
+        const content = document.getElementById(`${t}Tab`);
+        
+        if (t === tab) {
+            btn.className = 'px-4 py-2 text-sm font-medium border-b-2 border-indigo-600 text-indigo-600';
+            content.classList.remove('hidden');
+        } else {
+            btn.className = 'px-4 py-2 text-sm font-medium text-slate-500 hover:text-slate-700';
+            content.classList.add('hidden');
+        }
+    });
 }
 
-// Load sewing stats
+// Load sewing stats with animation
 async function loadSewingStats() {
     try {
-        document.getElementById('activeLines').textContent = '3';
-        document.getElementById('operatorsActive').textContent = '24';
+        animateNumber('activeLines', 3);
+        animateNumber('operatorsActive', 24);
         document.getElementById('todayOutput').textContent = '1,250';
         document.getElementById('avgCycleTime').textContent = '45s';
     } catch (error) {
         console.error('Error loading sewing stats:', error);
     }
+}
+
+// Animate number counting
+function animateNumber(elementId, finalValue) {
+    const element = document.getElementById(elementId);
+    const startValue = parseInt(element.textContent) || 0;
+    const duration = 1000;
+    const startTime = performance.now();
+
+    function updateNumber(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const currentValue = Math.floor(startValue + (finalValue - startValue) * progress);
+        
+        element.textContent = currentValue;
+
+        if (progress < 1) {
+            requestAnimationFrame(updateNumber);
+        }
+    }
+
+    requestAnimationFrame(updateNumber);
 }
 
 // Initialize efficiency chart
@@ -64,20 +114,52 @@ function initEfficiencyChart() {
             datasets: [{
                 label: 'Efficiency %',
                 data: [85, 92, 78, 88],
-                backgroundColor: ['#2563eb', '#10b981', '#f59e0b', '#8b5cf6'],
-                borderRadius: 6
+                backgroundColor: ['#4f46e5', '#10b981', '#f59e0b', '#8b5cf6'],
+                borderRadius: 8,
+                barPercentage: 0.6
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    backgroundColor: '#1e293b',
+                    titleColor: '#f8fafc',
+                    bodyColor: '#cbd5e1',
+                    padding: 12,
+                    cornerRadius: 8,
+                    callbacks: {
+                        label: function(context) {
+                            return `Efficiency: ${context.raw}%`;
+                        }
+                    }
+                }
+            },
             scales: {
                 y: {
                     beginAtZero: true,
                     max: 100,
+                    grid: {
+                        color: '#e2e8f0',
+                        drawBorder: false
+                    },
                     title: {
                         display: true,
-                        text: 'Efficiency %'
+                        text: 'Efficiency %',
+                        color: '#64748b',
+                        font: {
+                            size: 12,
+                            weight: '500'
+                        }
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
                     }
                 }
             }
@@ -122,27 +204,54 @@ async function loadProductionLines() {
         ];
         
         const tbody = document.getElementById('linesBody');
-        document.getElementById('linesCount').textContent = `${linesData.length} lines`;
+        const countSpan = document.getElementById('linesCount');
+        
+        countSpan.textContent = `${linesData.length} lines`;
         
         tbody.innerHTML = linesData.map(line => `
-            <tr>
-                <td><strong>${line.line_id}</strong></td>
-                <td>${line.line_name}</td>
-                <td>${line.floor}</td>
-                <td>${line.supervisor}</td>
-                <td>${line.target_sam} min</td>
-                <td>${line.current_load} pcs</td>
-                <td>
-                    <div style="display: flex; align-items: center; gap: 5px;">
-                        <div class="progress" style="width: 80px;">
-                            <div class="progress-bar" style="width: ${line.efficiency}%;"></div>
+            <tr class="hover:bg-slate-50 transition-colors group">
+                <td class="px-6 py-4">
+                    <span class="text-sm font-medium text-slate-900">${line.line_id}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm text-slate-600">${line.line_name}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm text-slate-600">${line.floor}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm text-slate-600">${line.supervisor}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm text-slate-600">${line.target_sam} min</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm text-slate-600">${line.current_load} pcs</span>
+                </td>
+                <td class="px-6 py-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-indigo-600 rounded-full" style="width: ${line.efficiency}%;"></div>
                         </div>
-                        <span>${line.efficiency}%</span>
+                        <span class="text-xs font-medium ${line.efficiency >= 85 ? 'text-emerald-600' : line.efficiency >= 75 ? 'text-amber-600' : 'text-red-600'}">
+                            ${line.efficiency}%
+                        </span>
                     </div>
                 </td>
-                <td><span class="badge badge-success">${line.status}</span></td>
-                <td>
-                    <button class="btn btn-sm" onclick="viewLineDetails('${line.line_id}')">👁️</button>
+                <td class="px-6 py-4">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                        ${line.status}
+                    </span>
+                </td>
+                <td class="px-6 py-4">
+                    <div class="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button onclick="viewLineDetails('${line.line_id}')" class="p-1 text-slate-400 hover:text-indigo-600 transition-colors" title="View Details">
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                        </button>
+                    </div>
                 </td>
             </tr>
         `).join('');
@@ -193,15 +302,35 @@ async function loadOperationsMaster() {
         const tbody = document.getElementById('operationsBody');
         
         tbody.innerHTML = operationsData.map(op => `
-            <tr>
-                <td><strong>${op.operation_code}</strong></td>
-                <td>${op.operation_name}</td>
-                <td>${op.category}</td>
-                <td>${op.sam_value} min</td>
-                <td>${op.machine_type}</td>
-                <td><span class="badge badge-info">${op.skill_level}</span></td>
-                <td>
-                    <button class="btn btn-sm" onclick="editOperation('${op.operation_code}')">✏️</button>
+            <tr class="hover:bg-slate-50 transition-colors group">
+                <td class="px-6 py-4">
+                    <span class="text-sm font-medium text-slate-900">${op.operation_code}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm text-slate-600">${op.operation_name}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm text-slate-600">${op.category}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm font-medium text-slate-900">${op.sam_value} min</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm text-slate-600">${op.machine_type}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
+                        ${op.skill_level}
+                    </span>
+                </td>
+                <td class="px-6 py-4">
+                    <div class="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button onclick="editOperation('${op.operation_code}')" class="p-1 text-slate-400 hover:text-indigo-600 transition-colors" title="Edit">
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                            </svg>
+                        </button>
+                    </div>
                 </td>
             </tr>
         `).join('');
@@ -247,19 +376,46 @@ async function loadOperators() {
         const tbody = document.getElementById('operatorsBody');
         
         tbody.innerHTML = operatorsData.map(op => `
-            <tr>
-                <td><strong>${op.operator_id}</strong></td>
-                <td>${op.name}</td>
-                <td>${op.designation}</td>
-                <td><span class="badge badge-info">${op.skill_level}</span></td>
-                <td>${op.today_output} pcs</td>
-                <td>${op.efficiency}%</td>
-                <td><span class="badge badge-success">${op.status}</span></td>
-                <td>
-                    <button class="btn btn-sm" onclick="viewOperator('${op.operator_id}')">👁️</button>
+            <tr class="hover:bg-slate-50 transition-colors group">
+                <td class="px-6 py-4">
+                    <span class="text-sm font-medium text-slate-900">${op.operator_id}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm text-slate-600">${op.name}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm text-slate-600">${op.designation}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${op.skill_level === 'Master' ? 'bg-purple-100 text-purple-800' : op.skill_level === 'Senior' ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-800'}">
+                        ${op.skill_level}
+                    </span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm font-medium text-slate-900">${op.today_output} pcs</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm ${op.efficiency >= 90 ? 'text-emerald-600 font-medium' : 'text-slate-600'}">
+                        ${op.efficiency}%
+                    </span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                        ${op.status}
+                    </span>
+                </td>
+                <td class="px-6 py-4">
+                    <div class="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button onclick="viewOperator('${op.operator_id}')" class="p-1 text-slate-400 hover:text-indigo-600 transition-colors" title="View Details">
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                        </button>
+                    </div>
                 </td>
             </tr>
-        `).join('');
+        `).join();
         
     } catch (error) {
         console.error('Error loading operators:', error);
@@ -299,22 +455,39 @@ async function loadMachines() {
         const tbody = document.getElementById('machinesBody');
         
         tbody.innerHTML = machinesData.map(machine => `
-            <tr>
-                <td><strong>${machine.machine_code}</strong></td>
-                <td>${machine.machine_name}</td>
-                <td>${machine.type}</td>
-                <td>${machine.model}</td>
-                <td>
-                    <span class="badge badge-${machine.status === 'ACTIVE' ? 'success' : 'warning'}">
+            <tr class="hover:bg-slate-50 transition-colors group">
+                <td class="px-6 py-4">
+                    <span class="text-sm font-medium text-slate-900">${machine.machine_code}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm text-slate-600">${machine.machine_name}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm text-slate-600">${machine.type}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm text-slate-600">${machine.model}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${machine.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
                         ${machine.status}
                     </span>
                 </td>
-                <td>${machine.last_maintenance}</td>
-                <td>
-                    <button class="btn btn-sm" onclick="viewMachine('${machine.machine_code}')">👁️</button>
+                <td class="px-6 py-4">
+                    <span class="text-sm text-slate-600">${formatDate(machine.last_maintenance)}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <div class="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button onclick="viewMachine('${machine.machine_code}')" class="p-1 text-slate-400 hover:text-indigo-600 transition-colors" title="View Details">
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                        </button>
+                    </div>
                 </td>
             </tr>
-        `).join('');
+        `).join();
         
     } catch (error) {
         console.error('Error loading machines:', error);
@@ -350,17 +523,37 @@ async function loadRecentOperations() {
         const tbody = document.getElementById('recentOperationsBody');
         
         tbody.innerHTML = operationsData.map(op => `
-            <tr>
-                <td><strong>${op.transaction_id}</strong></td>
-                <td>${op.bundle_id}</td>
-                <td>${op.operation}</td>
-                <td>${op.operator}</td>
-                <td>${op.output}</td>
-                <td>${op.defects}</td>
-                <td>${formatTime(op.time)}</td>
-                <td><span class="badge badge-success">${op.status}</span></td>
+            <tr class="hover:bg-slate-50 transition-colors">
+                <td class="px-6 py-4">
+                    <span class="text-sm font-medium text-slate-900">${op.transaction_id}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm text-slate-600">${op.bundle_id}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm text-slate-600">${op.operation}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm text-slate-600">${op.operator}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm font-medium text-slate-900">${op.output}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm ${op.defects > 0 ? 'text-red-600' : 'text-slate-600'}">
+                        ${op.defects}
+                    </span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm text-slate-600">${formatTime(op.time)}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                        ${op.status}
+                    </span>
+                </td>
             </tr>
-        `).join('');
+        `).join();
         
     } catch (error) {
         console.error('Error loading recent operations:', error);
@@ -370,46 +563,39 @@ async function loadRecentOperations() {
 // Load dropdown options
 async function loadDropdownOptions() {
     try {
-        // Lines dropdown
         const lineSelect = document.getElementById('loadingLine');
         lineSelect.innerHTML = '<option value="">Select Line</option>' + 
             '<option value="1">LINE-A - Assembly Line A</option>' +
             '<option value="2">LINE-B - Assembly Line B</option>' +
             '<option value="3">LINE-C - Premium Line C</option>';
         
-        // PO dropdown
         const poSelect = document.getElementById('loadingPO');
         poSelect.innerHTML = '<option value="">Select PO</option>' + 
             '<option value="1">PO-2024-001</option>' +
             '<option value="2">PO-2024-002</option>';
         
-        // Bundles dropdown
         const bundleSelect = document.getElementById('loadingBundles');
         bundleSelect.innerHTML = '<option value="1">BND-001</option>' +
             '<option value="2">BND-002</option>' +
             '<option value="3">BND-003</option>';
         
-        // Operation dropdown for recording
         const opOperation = document.getElementById('opOperation');
         opOperation.innerHTML = '<option value="">Select Operation</option>' + 
             '<option value="1">SEW-01 - Shoulder Join</option>' +
             '<option value="2">SEW-02 - Sleeve Attach</option>' +
             '<option value="3">SEW-03 - Side Seam</option>';
         
-        // Operator dropdown
         const opOperator = document.getElementById('opOperator');
         opOperator.innerHTML = '<option value="">Select Operator</option>' + 
             '<option value="OP-001">Rajesh Kumar</option>' +
             '<option value="OP-002">Priya Singh</option>' +
             '<option value="OP-003">Amit Patel</option>';
         
-        // Machine dropdown
         const opMachine = document.getElementById('opMachine');
         opMachine.innerHTML = '<option value="">Select Machine</option>' + 
             '<option value="1">SNG-001 - Juki DDL-8700</option>' +
             '<option value="2">OVR-001 - Brother M-9523</option>';
         
-        // Bundle for operation
         const opBundle = document.getElementById('opBundle');
         opBundle.innerHTML = '<option value="">Select Bundle</option>' + 
             '<option value="1">BND-001</option>' +
@@ -422,13 +608,28 @@ async function loadDropdownOptions() {
 
 // Open line loading modal
 function openLineLoadingModal() {
-    document.getElementById('lineLoadingModal').classList.add('active');
+    const modal = document.getElementById('lineLoadingModal');
+    const modalContent = document.getElementById('lineLoadingModalContent');
+    
+    modal.classList.remove('hidden');
+    setTimeout(() => {
+        modalContent.classList.remove('opacity-0', 'scale-95');
+        modalContent.classList.add('opacity-100', 'scale-100');
+    }, 10);
 }
 
 // Close line loading modal
 function closeLineLoadingModal() {
-    document.getElementById('lineLoadingModal').classList.remove('active');
-    document.getElementById('lineLoadingForm').reset();
+    const modal = document.getElementById('lineLoadingModal');
+    const modalContent = document.getElementById('lineLoadingModalContent');
+    
+    modalContent.classList.remove('opacity-100', 'scale-100');
+    modalContent.classList.add('opacity-0', 'scale-95');
+    
+    setTimeout(() => {
+        modal.classList.add('hidden');
+        document.getElementById('lineLoadingForm').reset();
+    }, 300);
 }
 
 // Load line
@@ -446,12 +647,11 @@ async function loadLine() {
         
         if (!lineData.line_id || !lineData.po_id || lineData.bundle_ids.length === 0 || 
             !lineData.load_qty || !lineData.plan_qty || !lineData.operator_count) {
-            alert('Please fill all required fields');
+            showError('Please fill all required fields');
             return;
         }
         
-        console.log('Loading line:', lineData);
-        alert('Line loaded successfully!');
+        showSuccess('Line loaded successfully!');
         closeLineLoadingModal();
         loadProductionLines();
         
@@ -463,13 +663,28 @@ async function loadLine() {
 
 // Open operation modal
 function openOperationModal() {
-    document.getElementById('operationModal').classList.add('active');
+    const modal = document.getElementById('operationModal');
+    const modalContent = document.getElementById('operationModalContent');
+    
+    modal.classList.remove('hidden');
+    setTimeout(() => {
+        modalContent.classList.remove('opacity-0', 'scale-95');
+        modalContent.classList.add('opacity-100', 'scale-100');
+    }, 10);
 }
 
 // Close operation modal
 function closeOperationModal() {
-    document.getElementById('operationModal').classList.remove('active');
-    document.getElementById('operationForm').reset();
+    const modal = document.getElementById('operationModal');
+    const modalContent = document.getElementById('operationModalContent');
+    
+    modalContent.classList.remove('opacity-100', 'scale-100');
+    modalContent.classList.add('opacity-0', 'scale-95');
+    
+    setTimeout(() => {
+        modal.classList.add('hidden');
+        document.getElementById('operationForm').reset();
+    }, 300);
 }
 
 // Record operation
@@ -487,12 +702,11 @@ async function recordOperation() {
         };
         
         if (!opData.bundle_id || !opData.operation_id || !opData.operator_id || !opData.output_qty) {
-            alert('Please fill all required fields');
+            showError('Please fill all required fields');
             return;
         }
         
-        console.log('Recording operation:', opData);
-        alert('Sewing operation recorded successfully!');
+        showSuccess('Sewing operation recorded successfully!');
         closeOperationModal();
         loadRecentOperations();
         loadSewingStats();
@@ -501,6 +715,51 @@ async function recordOperation() {
         console.error('Error recording operation:', error);
         showError('Failed to record operation');
     }
+}
+
+// Setup search and filters
+function setupSearchAndFilters() {
+    const tabs = ['lines', 'operations', 'operators', 'machines'];
+    
+    tabs.forEach(tab => {
+        const container = document.querySelector(`#${tab}Tab .bg-white .flex.items-center.justify-between`);
+        if (container) {
+            const searchInput = document.createElement('input');
+            searchInput.type = 'text';
+            searchInput.placeholder = `Search ${tab}...`;
+            searchInput.className = 'px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500';
+            searchInput.setAttribute('data-tab', tab);
+            
+            searchInput.addEventListener('input', (e) => {
+                filterTable(tab, e.target.value);
+            });
+            
+            container.appendChild(searchInput);
+        }
+    });
+}
+
+// Filter table
+function filterTable(tab, searchTerm) {
+    const tableIds = {
+        lines: 'linesBody',
+        operations: 'operationsBody',
+        operators: 'operatorsBody',
+        machines: 'machinesBody'
+    };
+    
+    const tbody = document.getElementById(tableIds[tab]);
+    const rows = tbody.querySelectorAll('tr');
+    const term = searchTerm.toLowerCase();
+    
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        if (text.includes(term) || term === '') {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
 }
 
 // Helper functions
@@ -514,21 +773,58 @@ function formatTime(dateString) {
 
 function formatDate(dateString) {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-IN');
+    return date.toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+    });
 }
 
 function showError(message) {
-    const errorDiv = document.createElement('div');
-    errorDiv.className = 'alert alert-danger';
-    errorDiv.textContent = message;
-    document.querySelector('.container').prepend(errorDiv);
-    setTimeout(() => errorDiv.remove(), 5000);
+    showToast(message, 'error');
+}
+
+function showSuccess(message) {
+    showToast(message, 'success');
+}
+
+function showToast(message, type = 'info') {
+    const toast = document.createElement('div');
+    const colors = {
+        error: 'bg-red-50 border-red-200 text-red-800',
+        success: 'bg-emerald-50 border-emerald-200 text-emerald-800',
+        info: 'bg-blue-50 border-blue-200 text-blue-800'
+    };
+
+    const icons = {
+        error: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />',
+        success: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />',
+        info: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />'
+    };
+
+    toast.className = `fixed top-20 right-6 ${colors[type]} border px-4 py-3 rounded-lg shadow-lg z-50 animate-slide-in`;
+    toast.innerHTML = `
+        <div class="flex items-center space-x-2">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                ${icons[type]}
+            </svg>
+            <span class="text-sm font-medium">${message}</span>
+        </div>
+    `;
+
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+        toast.style.animation = 'slide-out 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+    }, 5000);
 }
 
 function updateDateTime() {
     const now = new Date();
-    document.getElementById('currentDateTime').innerHTML = 
-        now.toLocaleDateString('en-IN', {
+    const element = document.getElementById('currentDateTime');
+    if (element) {
+        element.innerHTML = now.toLocaleDateString('en-IN', {
             weekday: 'long',
             year: 'numeric',
             month: 'long',
@@ -536,7 +832,52 @@ function updateDateTime() {
             hour: '2-digit',
             minute: '2-digit'
         });
+    }
 }
+
+// Add animation styles
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes slide-in {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+    
+    @keyframes slide-out {
+        from {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        to {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+    }
+    
+    @keyframes spin {
+        from {
+            transform: rotate(0deg);
+        }
+        to {
+            transform: rotate(360deg);
+        }
+    }
+    
+    .animate-slide-in {
+        animation: slide-in 0.3s ease forwards;
+    }
+    
+    .animate-spin {
+        animation: spin 1s linear infinite;
+    }
+`;
+document.head.appendChild(style);
 
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
@@ -544,8 +885,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setInterval(updateDateTime, 60000);
     initSewingPage();
     
-    // Efficiency date change
-    document.getElementById('efficiencyDate').addEventListener('change', () => {
+    document.getElementById('efficiencyDate')?.addEventListener('change', () => {
         initEfficiencyChart();
     });
 });

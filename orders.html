@@ -1,104 +1,161 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Garment ERP - Orders</title>
-    <link rel="stylesheet" href="css/style.css">
+    <title>Garment ERP | Order Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        .modal-transition {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+        .table-row-hover:hover {
+            background-color: #f8fafc;
+        }
+    </style>
 </head>
-
-<body>
-    <header class="header">
-        <div class="header-content">
-            <div class="logo">
-                <span>🧵</span>
-                <h1>Garment ERP/MES</h1>
+<body class="bg-slate-50">
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="h-10 w-10 bg-indigo-600 rounded-lg flex items-center justify-center">
+                        <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-slate-900">Garment ERP/MES</h1>
+                        <p class="text-sm text-slate-500">Order Management</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-6">
+                    <div class="flex items-center space-x-3">
+                        <svg class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span class="text-sm font-medium text-slate-600" id="currentDateTime"></span>
+                    </div>
+                    <div class="h-8 w-8 bg-slate-100 rounded-full flex items-center justify-center">
+                        <svg class="h-5 w-5 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                    </div>
+                </div>
             </div>
-            <div class="date-time" id="currentDateTime"></div>
         </div>
     </header>
 
-    <nav class="nav">
-        <ul class="nav-menu">
-            <li class="nav-item">
-                <a href="dashboard.html" class="nav-link">
-                    <span>📊</span> Dashboard
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-slate-200">
+        <div class="px-6">
+            <div class="flex space-x-1 overflow-x-auto py-2">
+                <a href="dashboard.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                    </svg>
+                    <span>Dashboard</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="buyers.html" class="nav-link">
-                    <span>🏢</span> Buyers
+                <a href="buyers.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                    </svg>
+                    <span>Buyers</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="styles.html" class="nav-link">
-                    <span>👕</span> Styles
+                <a href="styles.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+                    </svg>
+                    <span>Styles</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="orders.html" class="nav-link active">
-                    <span>📋</span> Orders
+                <a href="orders.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg bg-indigo-50 text-indigo-600 font-medium">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                    <span>Orders</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="fabric.html" class="nav-link">
-                    <span>🧶</span> Fabric
+                <a href="fabric.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                    </svg>
+                    <span>Fabric</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="cutting.html" class="nav-link">
-                    <span>✂️</span> Cutting
+                <a href="cutting.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z" />
+                    </svg>
+                    <span>Cutting</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="sewing.html" class="nav-link">
-                    <span>🪡</span> Sewing
+                <a href="sewing.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>Sewing</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="bundles.html" class="nav-link">
-                    <span>🔖</span> Bundles
+                <a href="bundles.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                    </svg>
+                    <span>Bundles</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="quality.html" class="nav-link">
-                    <span>✅</span> Quality
+                <a href="quality.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                    </svg>
+                    <span>Quality</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="packing.html" class="nav-link">
-                    <span>📦</span> Packing
+                <a href="packing.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                    </svg>
+                    <span>Packing</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="dispatch.html" class="nav-link">
-                    <span>🚚</span> Dispatch
+                <a href="dispatch.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                    </svg>
+                    <span>Dispatch</span>
                 </a>
-            </li>
-
-            <li class="nav-item">
-                <a href="reports.html" class="nav-link">
-                    <span>🚚</span> Reports
+                <a href="reports.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span>Reports</span>
                 </a>
-            </li>
-        </ul>
+            </div>
+        </div>
     </nav>
 
-    <main class="container">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
-            <h1 style="font-size: 1.875rem; font-weight: 600;">Orders Management</h1>
-            <button class="btn btn-primary" onclick="openCreateOrderModal()">
-                <span>➕</span> Create New Order
+    <!-- Main Content -->
+    <main class="p-6">
+        <!-- Header with actions -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-900">Order Management</h1>
+                <p class="text-sm text-slate-500 mt-1">Manage purchase orders and track production progress</p>
+            </div>
+            <button onclick="openCreateOrderModal()" class="inline-flex items-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">
+                <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                Create New Order
             </button>
         </div>
 
         <!-- Filters -->
-        <div class="card">
-            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
-                <div style="flex: 1; min-width: 200px;">
-                    <label class="form-label">Status</label>
-                    <select id="statusFilter" class="form-control">
+        <div class="bg-white rounded-xl border border-slate-200 p-6 mb-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Status</label>
+                    <select id="statusFilter" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
                         <option value="">All Status</option>
                         <option value="PENDING">Pending</option>
                         <option value="APPROVED">Approved</option>
@@ -107,48 +164,54 @@
                         <option value="SHIPPED">Shipped</option>
                     </select>
                 </div>
-                <div style="flex: 1; min-width: 200px;">
-                    <label class="form-label">Buyer</label>
-                    <select id="buyerFilter" class="form-control">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Buyer</label>
+                    <select id="buyerFilter" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
                         <option value="">All Buyers</option>
                     </select>
                 </div>
-                <div style="flex: 1; min-width: 200px;">
-                    <label class="form-label">Date Range</label>
-                    <input type="date" id="dateFilter" class="form-control">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">From Date</label>
+                    <input type="date" id="dateFilter" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
                 </div>
-                <div style="display: flex; align-items: flex-end;">
-                    <button class="btn btn-primary" onclick="applyFilters()">Apply Filters</button>
-                    <button class="btn" onclick="clearFilters()" style="margin-left: 0.5rem;">Clear</button>
+                <div class="flex items-end space-x-2">
+                    <button onclick="applyFilters()" class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">
+                        Apply Filters
+                    </button>
+                    <button onclick="clearFilters()" class="px-4 py-2 border border-slate-200 text-sm font-medium rounded-lg hover:bg-slate-50 transition-colors">
+                        Clear
+                    </button>
                 </div>
             </div>
         </div>
 
         <!-- Orders Table -->
-        <div class="card">
-            <div class="card-header">
-                <h2 class="card-title">Purchase Orders</h2>
-                <span id="orderCount" style="color: #6b7280;"></span>
+        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 bg-slate-50">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-semibold text-slate-900">Purchase Orders</h2>
+                    <span class="text-sm text-slate-600" id="orderCount">0 orders</span>
+                </div>
             </div>
-            <div class="table-container">
-                <table id="ordersTable">
-                    <thead>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-slate-50 border-b border-slate-200">
                         <tr>
-                            <th>PO Number</th>
-                            <th>Buyer</th>
-                            <th>Style</th>
-                            <th>Order Date</th>
-                            <th>Delivery Date</th>
-                            <th>Quantity</th>
-                            <th>Produced</th>
-                            <th>Progress</th>
-                            <th>Status</th>
-                            <th>Actions</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">PO Number</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Buyer</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Style</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Order Date</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Delivery</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Quantity</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Produced</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Progress</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
                         </tr>
                     </thead>
-                    <tbody id="ordersBody">
+                    <tbody id="ordersBody" class="divide-y divide-slate-100">
                         <tr>
-                            <td colspan="10" style="text-align: center;">Loading...</td>
+                            <td colspan="10" class="px-6 py-8 text-center text-sm text-slate-500">Loading...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -157,55 +220,88 @@
     </main>
 
     <!-- Create Order Modal -->
-    <div id="createOrderModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Create New Order</h2>
-                <span class="close" onclick="closeCreateOrderModal()">&times;</span>
+    <div id="createOrderModal" class="fixed inset-0 z-50 hidden" aria-modal="true" role="dialog">
+        <div class="fixed inset-0 bg-black/50 transition-opacity" onclick="closeCreateOrderModal()"></div>
+        <div class="fixed inset-0 overflow-y-auto">
+            <div class="flex min-h-full items-center justify-center p-4">
+                <div class="relative bg-white rounded-xl shadow-xl w-full max-w-2xl transform transition-all opacity-0 scale-95" id="createOrderModalContent">
+                    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+                        <h2 class="text-xl font-semibold text-slate-900">Create New Order</h2>
+                        <button onclick="closeCreateOrderModal()" class="text-slate-400 hover:text-slate-500 transition-colors">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <div class="px-6 py-4">
+                        <form id="createOrderForm" onsubmit="event.preventDefault();" class="space-y-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">PO Number *</label>
+                                    <input type="text" id="poNumber" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" placeholder="e.g., PO-2024-001" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Buyer *</label>
+                                    <select id="buyerId" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required>
+                                        <option value="">Select Buyer</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Style *</label>
+                                    <select id="styleId" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required>
+                                        <option value="">Select Style</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Order Date *</label>
+                                    <input type="date" id="orderDate" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Delivery Date *</label>
+                                    <input type="date" id="deliveryDate" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Order Quantity *</label>
+                                    <input type="number" id="orderQuantity" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" min="1" placeholder="e.g., 1000" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">AQL Level (%)</label>
+                                    <input type="number" id="aqlLevel" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" value="1.5" step="0.1" min="0" max="10">
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <div class="flex items-center justify-end space-x-3 px-6 py-4 border-t border-slate-200 bg-slate-50 rounded-b-xl">
+                        <button onclick="closeCreateOrderModal()" class="px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-800 transition-colors">Cancel</button>
+                        <button onclick="createOrder()" class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">Create Order</button>
+                    </div>
+                </div>
             </div>
-            <div class="modal-body">
-                <form id="createOrderForm" onsubmit="event.preventDefault();">
-                    <div class="form-group">
-                        <label class="form-label">PO Number *</label>
-                        <input type="text" id="poNumber" class="form-control" placeholder="e.g., PO-2024-001" required>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Buyer *</label>
-                        <select id="buyerId" class="form-control" required>
-                            <option value="">Select Buyer</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Style *</label>
-                        <select id="styleId" class="form-control" required>
-                            <option value="">Select Style</option>
-                        </select>
-                    </div>
-                    <div class="row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                        <div class="form-group">
-                            <label class="form-label">Order Date *</label>
-                            <input type="date" id="orderDate" class="form-control" required>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Delivery Date *</label>
-                            <input type="date" id="deliveryDate" class="form-control" required>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Order Quantity *</label>
-                        <input type="number" id="orderQuantity" class="form-control" min="1" placeholder="e.g., 1000"
-                            required>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">AQL Level (%)</label>
-                        <input type="number" id="aqlLevel" class="form-control" value="1.5" step="0.1" min="0" max="10">
-                        <small style="color: #6b7280;">Acceptable Quality Level (default: 1.5%)</small>
-                    </div>
-                </form>
+        </div>
+    </div>
+
+    <!-- Order Details Modal -->
+    <div id="orderDetailsModal" class="fixed inset-0 z-50 hidden" aria-modal="true" role="dialog">
+        <div class="fixed inset-0 bg-black/50 transition-opacity" onclick="closeOrderDetailsModal()"></div>
+        <div class="fixed inset-0 overflow-y-auto">
+            <div class="flex min-h-full items-center justify-center p-4">
+                <div class="relative bg-white rounded-xl shadow-xl w-full max-w-2xl transform transition-all opacity-0 scale-95" id="orderDetailsModalContent">
+                    <!-- Content will be dynamically inserted here -->
+                </div>
             </div>
-            <div class="modal-footer">
-                <button class="btn" onclick="closeCreateOrderModal()">Cancel</button>
-                <button class="btn btn-primary" onclick="createOrder()">Create Order</button>
+        </div>
+    </div>
+
+    <!-- Update Status Modal -->
+    <div id="updateStatusModal" class="fixed inset-0 z-50 hidden" aria-modal="true" role="dialog">
+        <div class="fixed inset-0 bg-black/50 transition-opacity" onclick="closeUpdateStatusModal()"></div>
+        <div class="fixed inset-0 overflow-y-auto">
+            <div class="flex min-h-full items-center justify-center p-4">
+                <div class="relative bg-white rounded-xl shadow-xl w-full max-w-md transform transition-all opacity-0 scale-95" id="updateStatusModalContent">
+                    <!-- Content will be dynamically inserted here -->
+                </div>
             </div>
         </div>
     </div>
@@ -213,5 +309,4 @@
     <script src="js/api.js"></script>
     <script src="js/orders.js"></script>
 </body>
-
 </html>

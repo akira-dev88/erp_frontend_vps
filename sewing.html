@@ -1,184 +1,291 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Garment ERP - Sewing Floor</title>
-    <link rel="stylesheet" href="css/style.css">
+    <title>Garment ERP | Sewing Floor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        .modal-transition {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .tab-transition {
+            transition: all 0.3s ease;
+        }
+        .table-row-hover:hover {
+            background-color: #f8fafc;
+        }
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+    </style>
 </head>
-
-<body>
-    <header class="header">
-        <div class="header-content">
-            <div class="logo">
-                <span>🧵</span>
-                <h1>Garment ERP/MES</h1>
+<body class="bg-slate-50">
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="h-10 w-10 bg-indigo-600 rounded-lg flex items-center justify-center">
+                        <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-slate-900">Garment ERP/MES</h1>
+                        <p class="text-sm text-slate-500">Sewing Floor Management</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-6">
+                    <div class="flex items-center space-x-3">
+                        <svg class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span class="text-sm font-medium text-slate-600" id="currentDateTime"></span>
+                    </div>
+                    <div class="h-8 w-8 bg-slate-100 rounded-full flex items-center justify-center">
+                        <svg class="h-5 w-5 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                    </div>
+                </div>
             </div>
-            <div class="date-time" id="currentDateTime"></div>
         </div>
     </header>
 
-    <nav class="nav">
-        <ul class="nav-menu">
-            <li class="nav-item">
-                <a href="dashboard.html" class="nav-link">
-                    <span>📊</span> Dashboard
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-slate-200">
+        <div class="px-6">
+            <div class="flex space-x-1 overflow-x-auto py-2">
+                <a href="dashboard.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                    </svg>
+                    <span>Dashboard</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="buyers.html" class="nav-link">
-                    <span>🏢</span> Buyers
+                <a href="buyers.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                    </svg>
+                    <span>Buyers</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="styles.html" class="nav-link">
-                    <span>👕</span> Styles
+                <a href="styles.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+                    </svg>
+                    <span>Styles</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="orders.html" class="nav-link">
-                    <span>📋</span> Orders
+                <a href="orders.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                    <span>Orders</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="fabric.html" class="nav-link">
-                    <span>🧶</span> Fabric
+                <a href="fabric.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                    </svg>
+                    <span>Fabric</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="cutting.html" class="nav-link">
-                    <span>✂️</span> Cutting
+                <a href="cutting.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z" />
+                    </svg>
+                    <span>Cutting</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="sewing.html" class="nav-link active">
-                    <span>🪡</span> Sewing
+                <a href="sewing.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg bg-indigo-50 text-indigo-600 font-medium">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>Sewing</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="bundles.html" class="nav-link">
-                    <span>🔖</span> Bundles
+                <a href="bundles.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                    </svg>
+                    <span>Bundles</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="quality.html" class="nav-link">
-                    <span>✅</span> Quality
+                <a href="quality.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                    </svg>
+                    <span>Quality</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="packing.html" class="nav-link">
-                    <span>📦</span> Packing
+                <a href="packing.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                    </svg>
+                    <span>Packing</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="dispatch.html" class="nav-link">
-                    <span>🚚</span> Dispatch
+                <a href="dispatch.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                    </svg>
+                    <span>Dispatch</span>
                 </a>
-            </li>
-
-            <li class="nav-item">
-                <a href="reports.html" class="nav-link">
-                    <span>🚚</span> Reports
+                <a href="reports.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span>Reports</span>
                 </a>
-            </li>
-        </ul>
+            </div>
+        </div>
     </nav>
 
-    <main class="container">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
-            <h1 style="font-size: 1.875rem; font-weight: 600;">Sewing Floor</h1>
+    <!-- Main Content -->
+    <main class="p-6">
+        <!-- Header with actions -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
             <div>
-                <button class="btn btn-primary" onclick="openLineLoadingModal()">
-                    <span>📋</span> Load Line
+                <h1 class="text-2xl font-bold text-slate-900">Sewing Floor</h1>
+                <p class="text-sm text-slate-500 mt-1">Manage production lines, operations, and track sewing efficiency</p>
+            </div>
+            <div class="flex space-x-3">
+                <button onclick="openLineLoadingModal()" class="inline-flex items-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">
+                    <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l-4-4m4 4l4-4" />
+                    </svg>
+                    Load Line
                 </button>
-                <button class="btn" onclick="openOperationModal()" style="margin-left: 0.5rem;">
-                    <span>🪡</span> Record Operation
+                <button onclick="openOperationModal()" class="inline-flex items-center px-4 py-2 bg-white border border-slate-200 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 transition-colors">
+                    <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                    </svg>
+                    Record Operation
                 </button>
             </div>
         </div>
 
         <!-- Sewing Stats -->
-        <div class="stats-grid" id="sewingStats">
-            <div class="stat-card">
-                <div class="stat-info">
-                    <h3>Active Lines</h3>
-                    <div class="stat-number" id="activeLines">0</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+            <div class="bg-white rounded-xl border border-slate-200 p-6 hover:shadow-lg transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Active Lines</p>
+                        <p class="text-2xl font-bold text-slate-900 mt-1" id="activeLines">0</p>
+                        <p class="text-xs text-emerald-600 mt-1">Running at 85% capacity</p>
+                    </div>
+                    <div class="h-12 w-12 bg-indigo-50 rounded-lg flex items-center justify-center">
+                        <svg class="h-6 w-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 9h6v6H9z" />
+                        </svg>
+                    </div>
                 </div>
-                <div class="stat-icon">🏭</div>
             </div>
-            <div class="stat-card">
-                <div class="stat-info">
-                    <h3>Operators Active</h3>
-                    <div class="stat-number" id="operatorsActive">0</div>
+
+            <div class="bg-white rounded-xl border border-slate-200 p-6 hover:shadow-lg transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Operators Active</p>
+                        <p class="text-2xl font-bold text-slate-900 mt-1" id="operatorsActive">0</p>
+                        <p class="text-xs text-indigo-600 mt-1">92% attendance</p>
+                    </div>
+                    <div class="h-12 w-12 bg-emerald-50 rounded-lg flex items-center justify-center">
+                        <svg class="h-6 w-6 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                    </div>
                 </div>
-                <div class="stat-icon">👥</div>
             </div>
-            <div class="stat-card">
-                <div class="stat-info">
-                    <h3>Today's Output</h3>
-                    <div class="stat-number" id="todayOutput">0</div>
+
+            <div class="bg-white rounded-xl border border-slate-200 p-6 hover:shadow-lg transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Today's Output</p>
+                        <p class="text-2xl font-bold text-slate-900 mt-1" id="todayOutput">0</p>
+                        <p class="text-xs text-emerald-600 mt-1">+8% vs yesterday</p>
+                    </div>
+                    <div class="h-12 w-12 bg-amber-50 rounded-lg flex items-center justify-center">
+                        <svg class="h-6 w-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                        </svg>
+                    </div>
                 </div>
-                <div class="stat-icon">📊</div>
             </div>
-            <div class="stat-card">
-                <div class="stat-info">
-                    <h3>Avg Cycle Time</h3>
-                    <div class="stat-number" id="avgCycleTime">0s</div>
+
+            <div class="bg-white rounded-xl border border-slate-200 p-6 hover:shadow-lg transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Avg Cycle Time</p>
+                        <p class="text-2xl font-bold text-slate-900 mt-1" id="avgCycleTime">0s</p>
+                        <p class="text-xs text-amber-600 mt-1">Target: 42s</p>
+                    </div>
+                    <div class="h-12 w-12 bg-blue-50 rounded-lg flex items-center justify-center">
+                        <svg class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
                 </div>
-                <div class="stat-icon">⏱️</div>
             </div>
         </div>
 
         <!-- Line Efficiency Chart -->
-        <div class="card">
-            <div class="card-header">
-                <h2 class="card-title">Line Efficiency</h2>
-                <select id="efficiencyDate" class="form-control" style="width: 200px;">
+        <div class="bg-white rounded-xl border border-slate-200 p-6 mb-6">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-lg font-semibold text-slate-900">Line Efficiency</h2>
+                <select id="efficiencyDate" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     <option value="today">Today</option>
                     <option value="yesterday">Yesterday</option>
                     <option value="week">This Week</option>
                 </select>
             </div>
-            <div class="chart-container">
+            <div class="chart-container" style="height: 300px;">
                 <canvas id="efficiencyChart"></canvas>
             </div>
         </div>
 
         <!-- Tabs -->
-        <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
-            <button class="btn btn-primary" onclick="switchTab('lines')" id="tabLinesBtn">Production Lines</button>
-            <button class="btn" onclick="switchTab('operations')" id="tabOperationsBtn">Operations</button>
-            <button class="btn" onclick="switchTab('operators')" id="tabOperatorsBtn">Operators</button>
-            <button class="btn" onclick="switchTab('machines')" id="tabMachinesBtn">Machines</button>
+        <div class="border-b border-slate-200 mb-6">
+            <nav class="flex space-x-4">
+                <button onclick="switchTab('lines')" id="tabLinesBtn" class="px-4 py-2 text-sm font-medium border-b-2 border-indigo-600 text-indigo-600">
+                    Production Lines
+                </button>
+                <button onclick="switchTab('operations')" id="tabOperationsBtn" class="px-4 py-2 text-sm font-medium text-slate-500 hover:text-slate-700">
+                    Operations
+                </button>
+                <button onclick="switchTab('operators')" id="tabOperatorsBtn" class="px-4 py-2 text-sm font-medium text-slate-500 hover:text-slate-700">
+                    Operators
+                </button>
+                <button onclick="switchTab('machines')" id="tabMachinesBtn" class="px-4 py-2 text-sm font-medium text-slate-500 hover:text-slate-700">
+                    Machines
+                </button>
+            </nav>
         </div>
 
         <!-- Production Lines Tab -->
         <div id="linesTab" class="tab-content">
-            <div class="card">
-                <div class="card-header">
-                    <h2 class="card-title">Production Lines</h2>
-                    <span id="linesCount" style="color: #6b7280;"></span>
+            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-200 bg-slate-50">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-semibold text-slate-900">Production Lines</h2>
+                        <span class="text-sm text-slate-600" id="linesCount">0 lines</span>
+                    </div>
                 </div>
-                <div class="table-container">
-                    <table id="linesTable">
-                        <thead>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-slate-50 border-b border-slate-200">
                             <tr>
-                                <th>Line ID</th>
-                                <th>Line Name</th>
-                                <th>Floor</th>
-                                <th>Supervisor</th>
-                                <th>Target SAM</th>
-                                <th>Current Load</th>
-                                <th>Efficiency</th>
-                                <th>Status</th>
-                                <th>Actions</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Line ID</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Line Name</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Floor</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Supervisor</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Target SAM</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Current Load</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Efficiency</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
                             </tr>
                         </thead>
-                        <tbody id="linesBody">
+                        <tbody id="linesBody" class="divide-y divide-slate-100">
                             <tr>
-                                <td colspan="9" style="text-align: center;">Loading...</td>
+                                <td colspan="9" class="px-6 py-8 text-center text-sm text-slate-500">Loading...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -187,28 +294,35 @@
         </div>
 
         <!-- Operations Tab -->
-        <div id="operationsTab" class="tab-content" style="display: none;">
-            <div class="card">
-                <div class="card-header">
-                    <h2 class="card-title">Operations Master</h2>
-                    <button class="btn btn-primary" onclick="openAddOperationModal()">Add Operation</button>
+        <div id="operationsTab" class="tab-content hidden">
+            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-200 bg-slate-50">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-semibold text-slate-900">Operations Master</h2>
+                        <button onclick="openAddOperationModal()" class="inline-flex items-center px-3 py-1.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">
+                            <svg class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                            </svg>
+                            Add Operation
+                        </button>
+                    </div>
                 </div>
-                <div class="table-container">
-                    <table id="operationsTable">
-                        <thead>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-slate-50 border-b border-slate-200">
                             <tr>
-                                <th>Operation Code</th>
-                                <th>Operation Name</th>
-                                <th>Category</th>
-                                <th>SAM (min)</th>
-                                <th>Machine Type</th>
-                                <th>Skill Level</th>
-                                <th>Actions</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Operation Code</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Operation Name</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Category</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">SAM (min)</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Machine Type</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Skill Level</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
                             </tr>
                         </thead>
-                        <tbody id="operationsBody">
+                        <tbody id="operationsBody" class="divide-y divide-slate-100">
                             <tr>
-                                <td colspan="7" style="text-align: center;">Loading...</td>
+                                <td colspan="7" class="px-6 py-8 text-center text-sm text-slate-500">Loading...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -217,29 +331,36 @@
         </div>
 
         <!-- Operators Tab -->
-        <div id="operatorsTab" class="tab-content" style="display: none;">
-            <div class="card">
-                <div class="card-header">
-                    <h2 class="card-title">Operators</h2>
-                    <button class="btn btn-primary" onclick="openAddOperatorModal()">Add Operator</button>
+        <div id="operatorsTab" class="tab-content hidden">
+            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-200 bg-slate-50">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-semibold text-slate-900">Operators</h2>
+                        <button onclick="openAddOperatorModal()" class="inline-flex items-center px-3 py-1.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">
+                            <svg class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                            </svg>
+                            Add Operator
+                        </button>
+                    </div>
                 </div>
-                <div class="table-container">
-                    <table id="operatorsTable">
-                        <thead>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-slate-50 border-b border-slate-200">
                             <tr>
-                                <th>Operator ID</th>
-                                <th>Name</th>
-                                <th>Designation</th>
-                                <th>Skill Level</th>
-                                <th>Today's Output</th>
-                                <th>Efficiency</th>
-                                <th>Status</th>
-                                <th>Actions</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Operator ID</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Name</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Designation</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Skill Level</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Today's Output</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Efficiency</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
                             </tr>
                         </thead>
-                        <tbody id="operatorsBody">
+                        <tbody id="operatorsBody" class="divide-y divide-slate-100">
                             <tr>
-                                <td colspan="8" style="text-align: center;">Loading...</td>
+                                <td colspan="8" class="px-6 py-8 text-center text-sm text-slate-500">Loading...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -248,28 +369,35 @@
         </div>
 
         <!-- Machines Tab -->
-        <div id="machinesTab" class="tab-content" style="display: none;">
-            <div class="card">
-                <div class="card-header">
-                    <h2 class="card-title">Machines</h2>
-                    <button class="btn btn-primary" onclick="openAddMachineModal()">Add Machine</button>
+        <div id="machinesTab" class="tab-content hidden">
+            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-200 bg-slate-50">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-semibold text-slate-900">Machines</h2>
+                        <button onclick="openAddMachineModal()" class="inline-flex items-center px-3 py-1.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">
+                            <svg class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                            </svg>
+                            Add Machine
+                        </button>
+                    </div>
                 </div>
-                <div class="table-container">
-                    <table id="machinesTable">
-                        <thead>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-slate-50 border-b border-slate-200">
                             <tr>
-                                <th>Machine Code</th>
-                                <th>Machine Name</th>
-                                <th>Type</th>
-                                <th>Model</th>
-                                <th>Status</th>
-                                <th>Last Maintenance</th>
-                                <th>Actions</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Machine Code</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Machine Name</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Type</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Model</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Last Maintenance</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
                             </tr>
                         </thead>
-                        <tbody id="machinesBody">
+                        <tbody id="machinesBody" class="divide-y divide-slate-100">
                             <tr>
-                                <td colspan="7" style="text-align: center;">Loading...</td>
+                                <td colspan="7" class="px-6 py-8 text-center text-sm text-slate-500">Loading...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -278,27 +406,27 @@
         </div>
 
         <!-- Recent Operations -->
-        <div class="card">
-            <div class="card-header">
-                <h2 class="card-title">Recent Sewing Operations</h2>
+        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden mt-6">
+            <div class="px-6 py-4 border-b border-slate-200 bg-slate-50">
+                <h2 class="text-lg font-semibold text-slate-900">Recent Sewing Operations</h2>
             </div>
-            <div class="table-container">
-                <table id="recentOperationsTable">
-                    <thead>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-slate-50 border-b border-slate-200">
                         <tr>
-                            <th>Transaction ID</th>
-                            <th>Bundle</th>
-                            <th>Operation</th>
-                            <th>Operator</th>
-                            <th>Output</th>
-                            <th>Defects</th>
-                            <th>Time</th>
-                            <th>Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Transaction ID</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Bundle</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Operation</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Operator</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Output</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Defects</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Time</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
                         </tr>
                     </thead>
-                    <tbody id="recentOperationsBody">
+                    <tbody id="recentOperationsBody" class="divide-y divide-slate-100">
                         <tr>
-                            <td colspan="8" style="text-align: center;">Loading...</td>
+                            <td colspan="8" class="px-6 py-8 text-center text-sm text-slate-500">Loading...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -307,129 +435,149 @@
     </main>
 
     <!-- Line Loading Modal -->
-    <div id="lineLoadingModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Load Production Line</h2>
-                <span class="close" onclick="closeLineLoadingModal()">&times;</span>
-            </div>
-            <div class="modal-body">
-                <form id="lineLoadingForm" onsubmit="event.preventDefault();">
-                    <div class="form-group">
-                        <label class="form-label">Production Line *</label>
-                        <select id="loadingLine" class="form-control" required>
-                            <option value="">Select Line</option>
-                        </select>
+    <div id="lineLoadingModal" class="fixed inset-0 z-50 hidden" aria-modal="true" role="dialog">
+        <div class="fixed inset-0 bg-black/50 transition-opacity" onclick="closeLineLoadingModal()"></div>
+        <div class="fixed inset-0 overflow-y-auto">
+            <div class="flex min-h-full items-center justify-center p-4">
+                <div class="relative bg-white rounded-xl shadow-xl w-full max-w-2xl transform transition-all opacity-0 scale-95" id="lineLoadingModalContent">
+                    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+                        <h2 class="text-xl font-semibold text-slate-900">Load Production Line</h2>
+                        <button onclick="closeLineLoadingModal()" class="text-slate-400 hover:text-slate-500 transition-colors">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
                     </div>
+                    
+                    <div class="px-6 py-4">
+                        <form id="lineLoadingForm" onsubmit="event.preventDefault();" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Production Line *</label>
+                                <select id="loadingLine" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required>
+                                    <option value="">Select Line</option>
+                                </select>
+                            </div>
 
-                    <div class="form-group">
-                        <label class="form-label">PO Number *</label>
-                        <select id="loadingPO" class="form-control" required>
-                            <option value="">Select PO</option>
-                        </select>
-                    </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">PO Number *</label>
+                                <select id="loadingPO" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required>
+                                    <option value="">Select PO</option>
+                                </select>
+                            </div>
 
-                    <div class="form-group">
-                        <label class="form-label">Bundles *</label>
-                        <select id="loadingBundles" class="form-control" multiple size="5" required>
-                            <option value="">Select Bundles</option>
-                        </select>
-                        <small>Hold Ctrl/Cmd to select multiple bundles</small>
-                    </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Bundles *</label>
+                                <select id="loadingBundles" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" multiple size="5" required>
+                                    <option value="">Select Bundles</option>
+                                </select>
+                                <p class="text-xs text-slate-500 mt-1">Hold Ctrl/Cmd to select multiple bundles</p>
+                            </div>
 
-                    <div class="row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                        <div class="form-group">
-                            <label class="form-label">Load Quantity *</label>
-                            <input type="number" id="loadQty" class="form-control" min="1" required>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Plan Quantity *</label>
-                            <input type="number" id="planQty" class="form-control" min="1" required>
-                        </div>
-                    </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Load Quantity *</label>
+                                    <input type="number" id="loadQty" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" min="1" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Plan Quantity *</label>
+                                    <input type="number" id="planQty" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" min="1" required>
+                                </div>
+                            </div>
 
-                    <div class="form-group">
-                        <label class="form-label">Operator Count *</label>
-                        <input type="number" id="operatorCount" class="form-control" min="1" required>
-                    </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Operator Count *</label>
+                                <input type="number" id="operatorCount" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" min="1" required>
+                            </div>
 
-                    <div class="form-group">
-                        <label class="form-label">Target Output</label>
-                        <input type="number" id="targetOutput" class="form-control" min="1">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Target Output</label>
+                                <input type="number" id="targetOutput" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" min="1">
+                            </div>
+                        </form>
                     </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button class="btn" onclick="closeLineLoadingModal()">Cancel</button>
-                <button class="btn btn-primary" onclick="loadLine()">Load Line</button>
+                    
+                    <div class="flex items-center justify-end space-x-3 px-6 py-4 border-t border-slate-200 bg-slate-50 rounded-b-xl">
+                        <button onclick="closeLineLoadingModal()" class="px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-800 transition-colors">Cancel</button>
+                        <button onclick="loadLine()" class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">Load Line</button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
     <!-- Record Operation Modal -->
-    <div id="operationModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Record Sewing Operation</h2>
-                <span class="close" onclick="closeOperationModal()">&times;</span>
-            </div>
-            <div class="modal-body">
-                <form id="operationForm" onsubmit="event.preventDefault();">
-                    <div class="form-group">
-                        <label class="form-label">Bundle *</label>
-                        <select id="opBundle" class="form-control" required>
-                            <option value="">Select Bundle</option>
-                        </select>
+    <div id="operationModal" class="fixed inset-0 z-50 hidden" aria-modal="true" role="dialog">
+        <div class="fixed inset-0 bg-black/50 transition-opacity" onclick="closeOperationModal()"></div>
+        <div class="fixed inset-0 overflow-y-auto">
+            <div class="flex min-h-full items-center justify-center p-4">
+                <div class="relative bg-white rounded-xl shadow-xl w-full max-w-2xl transform transition-all opacity-0 scale-95" id="operationModalContent">
+                    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+                        <h2 class="text-xl font-semibold text-slate-900">Record Sewing Operation</h2>
+                        <button onclick="closeOperationModal()" class="text-slate-400 hover:text-slate-500 transition-colors">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
                     </div>
+                    
+                    <div class="px-6 py-4">
+                        <form id="operationForm" onsubmit="event.preventDefault();" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Bundle *</label>
+                                <select id="opBundle" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required>
+                                    <option value="">Select Bundle</option>
+                                </select>
+                            </div>
 
-                    <div class="form-group">
-                        <label class="form-label">Operation *</label>
-                        <select id="opOperation" class="form-control" required>
-                            <option value="">Select Operation</option>
-                        </select>
-                    </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Operation *</label>
+                                <select id="opOperation" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required>
+                                    <option value="">Select Operation</option>
+                                </select>
+                            </div>
 
-                    <div class="form-group">
-                        <label class="form-label">Operator *</label>
-                        <select id="opOperator" class="form-control" required>
-                            <option value="">Select Operator</option>
-                        </select>
-                    </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Operator *</label>
+                                <select id="opOperator" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required>
+                                    <option value="">Select Operator</option>
+                                </select>
+                            </div>
 
-                    <div class="form-group">
-                        <label class="form-label">Machine</label>
-                        <select id="opMachine" class="form-control">
-                            <option value="">Select Machine</option>
-                        </select>
-                    </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Machine</label>
+                                <select id="opMachine" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                                    <option value="">Select Machine</option>
+                                </select>
+                            </div>
 
-                    <div class="row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                        <div class="form-group">
-                            <label class="form-label">Output Quantity *</label>
-                            <input type="number" id="opOutput" class="form-control" min="0" required>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Defect Quantity</label>
-                            <input type="number" id="opDefects" class="form-control" min="0" value="0">
-                        </div>
-                    </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Output Quantity *</label>
+                                    <input type="number" id="opOutput" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" min="0" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Defect Quantity</label>
+                                    <input type="number" id="opDefects" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" min="0" value="0">
+                                </div>
+                            </div>
 
-                    <div class="form-group">
-                        <label class="form-check">
-                            <input type="checkbox" id="opReworkFlag">
-                            <label>Rework Required</label>
-                        </label>
-                    </div>
+                            <div class="flex items-center space-x-2">
+                                <input type="checkbox" id="opReworkFlag" class="h-4 w-4 text-indigo-600 border-slate-200 rounded focus:ring-indigo-500">
+                                <label for="opReworkFlag" class="text-sm text-slate-700">Rework Required</label>
+                            </div>
 
-                    <div class="form-group">
-                        <label class="form-label">Cycle Time (seconds)</label>
-                        <input type="number" id="opCycleTime" class="form-control" min="0" step="0.1">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Cycle Time (seconds)</label>
+                                <input type="number" id="opCycleTime" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" min="0" step="0.1">
+                            </div>
+                        </form>
                     </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button class="btn" onclick="closeOperationModal()">Cancel</button>
-                <button class="btn btn-primary" onclick="recordOperation()">Record Operation</button>
+                    
+                    <div class="flex items-center justify-end space-x-3 px-6 py-4 border-t border-slate-200 bg-slate-50 rounded-b-xl">
+                        <button onclick="closeOperationModal()" class="px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-800 transition-colors">Cancel</button>
+                        <button onclick="recordOperation()" class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">Record Operation</button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -437,5 +585,4 @@
     <script src="js/api.js"></script>
     <script src="js/sewing.js"></script>
 </body>
-
 </html>

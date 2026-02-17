@@ -1,47 +1,98 @@
 // frontend/js/dispatch.js
-
 let currentTab = 'despatches';
 
 // Initialize dispatch page
 async function initDispatchPage() {
     try {
-        await loadDispatchStats();
-        await loadDespatches();
-        await loadTracking();
-        await loadPendingOrders();
-        await loadDropdownOptions();
+        showLoading();
+        await Promise.all([
+            loadDispatchStats(),
+            loadDespatches(),
+            loadTracking(),
+            loadPendingOrders(),
+            loadDropdownOptions()
+        ]);
+        setupSearchAndFilters();
     } catch (error) {
         console.error('Failed to initialize dispatch page:', error);
         showError('Failed to load dispatch data');
     }
 }
 
+// Show loading states
+function showLoading() {
+    const tables = ['despatchesBody', 'trackingBody', 'pendingBody'];
+    tables.forEach(tableId => {
+        const tbody = document.getElementById(tableId);
+        if (tbody) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="10" class="px-6 py-8">
+                        <div class="flex items-center justify-center space-x-2">
+                            <svg class="animate-spin h-5 w-5 text-indigo-600" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            <span class="text-sm text-slate-500">Loading...</span>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+    });
+}
+
 // Switch tabs
 function switchTab(tab) {
     currentTab = tab;
     
-    // Update button styles
-    document.getElementById('tabDespatchesBtn').className = tab === 'despatches' ? 'btn btn-primary' : 'btn';
-    document.getElementById('tabTrackingBtn').className = tab === 'tracking' ? 'btn btn-primary' : 'btn';
-    document.getElementById('tabPendingBtn').className = tab === 'pending' ? 'btn btn-primary' : 'btn';
-    
-    // Show/hide tabs
-    document.getElementById('despatchesTab').style.display = tab === 'despatches' ? 'block' : 'none';
-    document.getElementById('trackingTab').style.display = tab === 'tracking' ? 'block' : 'none';
-    document.getElementById('pendingTab').style.display = tab === 'pending' ? 'block' : 'none';
+    const tabs = ['despatches', 'tracking', 'pending'];
+    tabs.forEach(t => {
+        const btn = document.getElementById(`tab${t.charAt(0).toUpperCase() + t.slice(1)}Btn`);
+        const content = document.getElementById(`${t}Tab`);
+        
+        if (t === tab) {
+            btn.className = 'px-4 py-2 text-sm font-medium border-b-2 border-indigo-600 text-indigo-600';
+            content.classList.remove('hidden');
+        } else {
+            btn.className = 'px-4 py-2 text-sm font-medium text-slate-500 hover:text-slate-700';
+            content.classList.add('hidden');
+        }
+    });
 }
 
-// Load dispatch stats
+// Load dispatch stats with animation
 async function loadDispatchStats() {
     try {
-        // In production, fetch from API
-        document.getElementById('despatchesToday').textContent = '2';
-        document.getElementById('ordersDispatched').textContent = '3';
-        document.getElementById('cartonsShipped').textContent = '15';
-        document.getElementById('pendingDespatch').textContent = '2';
+        animateNumber('despatchesToday', 2);
+        animateNumber('ordersDispatched', 3);
+        animateNumber('cartonsShipped', 15);
+        animateNumber('pendingDespatch', 2);
     } catch (error) {
         console.error('Error loading dispatch stats:', error);
     }
+}
+
+// Animate number counting
+function animateNumber(elementId, finalValue) {
+    const element = document.getElementById(elementId);
+    const startValue = parseInt(element.textContent) || 0;
+    const duration = 1000;
+    const startTime = performance.now();
+
+    function updateNumber(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const currentValue = Math.floor(startValue + (finalValue - startValue) * progress);
+        
+        element.textContent = currentValue;
+
+        if (progress < 1) {
+            requestAnimationFrame(updateNumber);
+        }
+    }
+
+    requestAnimationFrame(updateNumber);
 }
 
 // Load despatches
@@ -73,22 +124,56 @@ async function loadDespatches() {
         ];
         
         const tbody = document.getElementById('despatchesBody');
-        document.getElementById('despatchesCount').textContent = `${despatchesData.length} despatches`;
+        const countSpan = document.getElementById('despatchesCount');
+        
+        countSpan.textContent = `${despatchesData.length} despatches`;
         
         tbody.innerHTML = despatchesData.map(despatch => `
-            <tr>
-                <td><strong>${despatch.despatch_id}</strong></td>
-                <td>${despatch.po_number}</td>
-                <td>${despatch.eway_bill_no}</td>
-                <td>${despatch.vehicle_no}</td>
-                <td>${despatch.lr_no}</td>
-                <td>${despatch.carton_count}</td>
-                <td>${despatch.transport_name || '-'}</td>
-                <td>${formatTime(despatch.dispatch_time)}</td>
-                <td><span class="badge badge-success">${despatch.status}</span></td>
-                <td>
-                    <button class="btn btn-sm" onclick="viewDespatch('${despatch.despatch_id}')" title="View">👁️</button>
-                    <button class="btn btn-sm btn-primary" onclick="openTrackingModal('${despatch.despatch_id}')" title="Add Tracking">📍</button>
+            <tr class="hover:bg-slate-50 transition-colors group">
+                <td class="px-6 py-4">
+                    <span class="text-sm font-medium text-slate-900">${despatch.despatch_id}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm text-slate-600">${despatch.po_number}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm font-mono text-slate-600">${despatch.eway_bill_no}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm font-mono text-slate-600">${despatch.vehicle_no}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm text-slate-600">${despatch.lr_no}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm font-medium text-slate-900">${despatch.carton_count}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm text-slate-600">${despatch.transport_name || '-'}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm text-slate-600">${formatTime(despatch.dispatch_time)}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                        ${despatch.status}
+                    </span>
+                </td>
+                <td class="px-6 py-4">
+                    <div class="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button onclick="viewDespatch('${despatch.despatch_id}')" class="p-1 text-slate-400 hover:text-indigo-600 transition-colors" title="View Details">
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                        </button>
+                        <button onclick="openTrackingModal('${despatch.despatch_id}')" class="p-1 text-slate-400 hover:text-indigo-600 transition-colors" title="Add Tracking">
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                        </button>
+                    </div>
                 </td>
             </tr>
         `).join('');
@@ -128,12 +213,24 @@ async function loadTracking() {
         const tbody = document.getElementById('trackingBody');
         
         tbody.innerHTML = trackingData.map(track => `
-            <tr>
-                <td><strong>${track.despatch_id}</strong></td>
-                <td>${track.location}</td>
-                <td><span class="badge badge-info">${track.status.replace('_', ' ')}</span></td>
-                <td>${formatTime(track.update_time)}</td>
-                <td>${track.remarks || '-'}</td>
+            <tr class="hover:bg-slate-50 transition-colors">
+                <td class="px-6 py-4">
+                    <span class="text-sm font-medium text-slate-900">${track.despatch_id}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm text-slate-600">${track.location}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getTrackingStatusClass(track.status)}">
+                        ${track.status.replace('_', ' ')}
+                    </span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm text-slate-600">${formatTime(track.update_time)}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm text-slate-600">${track.remarks || '-'}</span>
+                </td>
             </tr>
         `).join('');
         
@@ -163,17 +260,37 @@ async function loadPendingOrders() {
         ];
         
         const tbody = document.getElementById('pendingBody');
-        document.getElementById('pendingCount').textContent = `${pendingData.length} orders ready`;
+        const countSpan = document.getElementById('pendingCount');
+        
+        countSpan.textContent = `${pendingData.length} orders ready`;
         
         tbody.innerHTML = pendingData.map(pending => `
-            <tr>
-                <td><strong>${pending.po_number}</strong></td>
-                <td>${pending.buyer_name}</td>
-                <td>${pending.cartons_ready}</td>
-                <td>${pending.total_quantity}</td>
-                <td>${formatDate(pending.delivery_date)}</td>
-                <td>
-                    <button class="btn btn-sm btn-primary" onclick="prepareDespatch('${pending.po_number}')">🚚 Create Despatch</button>
+            <tr class="hover:bg-slate-50 transition-colors group">
+                <td class="px-6 py-4">
+                    <span class="text-sm font-medium text-slate-900">${pending.po_number}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm text-slate-600">${pending.buyer_name}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm font-medium text-slate-900">${pending.cartons_ready}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm text-slate-600">${pending.total_quantity}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm ${isDeliveryNear(pending.delivery_date) ? 'text-amber-600 font-medium' : 'text-slate-600'}">
+                        ${formatDate(pending.delivery_date)}
+                        ${isDeliveryNear(pending.delivery_date) ? ' ⚠️' : ''}
+                    </span>
+                </td>
+                <td class="px-6 py-4">
+                    <button onclick="prepareDespatch('${pending.po_number}')" class="inline-flex items-center px-3 py-1.5 bg-indigo-100 text-indigo-700 text-sm font-medium rounded-lg hover:bg-indigo-200 transition-colors">
+                        <svg class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                        </svg>
+                        Create Despatch
+                    </button>
                 </td>
             </tr>
         `).join('');
@@ -186,14 +303,12 @@ async function loadPendingOrders() {
 // Load dropdown options
 async function loadDropdownOptions() {
     try {
-        // PO for despatch
         const despatchPO = document.getElementById('despatchPO');
         despatchPO.innerHTML = '<option value="">Select PO</option>' + 
             '<option value="1">PO-2024-001</option>' +
             '<option value="2">PO-2024-002</option>' +
             '<option value="3">PO-2024-003</option>';
         
-        // Cartons for despatch
         const despatchCartons = document.getElementById('despatchCartons');
         despatchCartons.innerHTML = '<option value="1">CTN-001 (PO-2024-001)</option>' +
             '<option value="2">CTN-002 (PO-2024-001)</option>' +
@@ -207,14 +322,29 @@ async function loadDropdownOptions() {
 
 // Open despatch modal
 function openDespatchModal() {
-    document.getElementById('despatchModal').classList.add('active');
+    const modal = document.getElementById('despatchModal');
+    const modalContent = document.getElementById('despatchModalContent');
+    
+    modal.classList.remove('hidden');
+    setTimeout(() => {
+        modalContent.classList.remove('opacity-0', 'scale-95');
+        modalContent.classList.add('opacity-100', 'scale-100');
+    }, 10);
 }
 
 // Close despatch modal
 function closeDespatchModal() {
-    document.getElementById('despatchModal').classList.remove('active');
-    document.getElementById('despatchForm').reset();
-    document.getElementById('paymentTermsMet').checked = true;
+    const modal = document.getElementById('despatchModal');
+    const modalContent = document.getElementById('despatchModalContent');
+    
+    modalContent.classList.remove('opacity-100', 'scale-100');
+    modalContent.classList.add('opacity-0', 'scale-95');
+    
+    setTimeout(() => {
+        modal.classList.add('hidden');
+        document.getElementById('despatchForm').reset();
+        document.getElementById('paymentTermsMet').checked = true;
+    }, 300);
 }
 
 // Create despatch
@@ -234,23 +364,20 @@ async function createDespatch() {
             dispatched_by: document.getElementById('dispatchedBy').value
         };
         
-        // Validate
         if (!despatchData.po_id || despatchData.carton_ids.length === 0 || 
             !despatchData.eway_bill_no || !despatchData.vehicle_no || 
             !despatchData.seal_no || !despatchData.lr_no) {
-            alert('Please fill all required fields');
+            showError('Please fill all required fields');
             return;
         }
         
-        // Validate e-way bill format (simple check)
         if (!despatchData.eway_bill_no.match(/^EWB-\d{4}-\d{3}$/i)) {
             if (!confirm('E-way bill number format may be incorrect. Continue anyway?')) {
                 return;
             }
         }
         
-        console.log('Creating despatch:', despatchData);
-        alert('Despatch created successfully!');
+        showSuccess('Despatch created successfully!');
         closeDespatchModal();
         loadDespatches();
         loadDispatchStats();
@@ -264,14 +391,30 @@ async function createDespatch() {
 
 // Open tracking modal
 function openTrackingModal(despatchId) {
+    const modal = document.getElementById('trackingModal');
+    const modalContent = document.getElementById('trackingModalContent');
+    
     document.getElementById('trackingDespatchId').value = despatchId;
-    document.getElementById('trackingModal').classList.add('active');
+    
+    modal.classList.remove('hidden');
+    setTimeout(() => {
+        modalContent.classList.remove('opacity-0', 'scale-95');
+        modalContent.classList.add('opacity-100', 'scale-100');
+    }, 10);
 }
 
 // Close tracking modal
 function closeTrackingModal() {
-    document.getElementById('trackingModal').classList.remove('active');
-    document.getElementById('trackingForm').reset();
+    const modal = document.getElementById('trackingModal');
+    const modalContent = document.getElementById('trackingModalContent');
+    
+    modalContent.classList.remove('opacity-100', 'scale-100');
+    modalContent.classList.add('opacity-0', 'scale-95');
+    
+    setTimeout(() => {
+        modal.classList.add('hidden');
+        document.getElementById('trackingForm').reset();
+    }, 300);
 }
 
 // Add tracking update
@@ -285,12 +428,11 @@ async function addTrackingUpdate() {
         };
         
         if (!trackingData.location || !trackingData.status) {
-            alert('Please fill all required fields');
+            showError('Please fill all required fields');
             return;
         }
         
-        console.log('Adding tracking update:', trackingData);
-        alert('Tracking update added successfully!');
+        showSuccess('Tracking update added successfully!');
         closeTrackingModal();
         loadTracking();
         
@@ -303,7 +445,6 @@ async function addTrackingUpdate() {
 // View despatch details
 async function viewDespatch(despatchId) {
     try {
-        // In production, fetch from API
         const despatch = {
             despatch_id: despatchId,
             po_number: 'PO-2024-001',
@@ -326,85 +467,99 @@ async function viewDespatch(despatchId) {
             ]
         };
         
+        const modal = document.getElementById('viewDespatchModal');
+        const modalContent = document.getElementById('viewDespatchModalContent');
         const content = document.getElementById('despatchDetailsContent');
         
         content.innerHTML = `
-            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 2rem;">
-                <div>
-                    <p style="color: #6b7280; font-size: 0.875rem;">Despatch ID</p>
-                    <p style="font-weight: 600;">${despatch.despatch_id}</p>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+                <div class="bg-slate-50 p-3 rounded-lg">
+                    <p class="text-xs text-slate-500 mb-1">Despatch ID</p>
+                    <p class="text-sm font-medium text-slate-900">${despatch.despatch_id}</p>
                 </div>
-                <div>
-                    <p style="color: #6b7280; font-size: 0.875rem;">PO Number</p>
-                    <p style="font-weight: 600;">${despatch.po_number}</p>
+                <div class="bg-slate-50 p-3 rounded-lg">
+                    <p class="text-xs text-slate-500 mb-1">PO Number</p>
+                    <p class="text-sm font-medium text-slate-900">${despatch.po_number}</p>
                 </div>
-                <div>
-                    <p style="color: #6b7280; font-size: 0.875rem;">E-way Bill</p>
-                    <p>${despatch.eway_bill_no}</p>
+                <div class="bg-slate-50 p-3 rounded-lg">
+                    <p class="text-xs text-slate-500 mb-1">E-way Bill</p>
+                    <p class="text-sm font-mono text-slate-600">${despatch.eway_bill_no}</p>
                 </div>
-                <div>
-                    <p style="color: #6b7280; font-size: 0.875rem;">Vehicle No</p>
-                    <p>${despatch.vehicle_no}</p>
+                <div class="bg-slate-50 p-3 rounded-lg">
+                    <p class="text-xs text-slate-500 mb-1">Vehicle No</p>
+                    <p class="text-sm font-mono text-slate-600">${despatch.vehicle_no}</p>
                 </div>
-                <div>
-                    <p style="color: #6b7280; font-size: 0.875rem;">Seal No</p>
-                    <p>${despatch.seal_no}</p>
+                <div class="bg-slate-50 p-3 rounded-lg">
+                    <p class="text-xs text-slate-500 mb-1">Seal No</p>
+                    <p class="text-sm text-slate-600">${despatch.seal_no}</p>
                 </div>
-                <div>
-                    <p style="color: #6b7280; font-size: 0.875rem;">LR No</p>
-                    <p>${despatch.lr_no}</p>
+                <div class="bg-slate-50 p-3 rounded-lg">
+                    <p class="text-xs text-slate-500 mb-1">LR No</p>
+                    <p class="text-sm text-slate-600">${despatch.lr_no}</p>
                 </div>
-                <div>
-                    <p style="color: #6b7280; font-size: 0.875rem;">Transport</p>
-                    <p>${despatch.transport_name || '-'}</p>
+                <div class="bg-slate-50 p-3 rounded-lg">
+                    <p class="text-xs text-slate-500 mb-1">Transport</p>
+                    <p class="text-sm text-slate-600">${despatch.transport_name || '-'}</p>
                 </div>
-                <div>
-                    <p style="color: #6b7280; font-size: 0.875rem;">Driver</p>
-                    <p>${despatch.driver_name || '-'} ${despatch.driver_phone ? `(${despatch.driver_phone})` : ''}</p>
+                <div class="bg-slate-50 p-3 rounded-lg">
+                    <p class="text-xs text-slate-500 mb-1">Driver</p>
+                    <p class="text-sm text-slate-600">${despatch.driver_name || '-'} ${despatch.driver_phone ? `<br><span class="text-xs">${despatch.driver_phone}</span>` : ''}</p>
                 </div>
-                <div>
-                    <p style="color: #6b7280; font-size: 0.875rem;">Payment Terms</p>
-                    <p>${despatch.payment_terms_met ? '✅ Met' : '❌ Not Met'}</p>
+                <div class="bg-slate-50 p-3 rounded-lg">
+                    <p class="text-xs text-slate-500 mb-1">Payment Terms</p>
+                    <p class="text-sm">
+                        ${despatch.payment_terms_met ? 
+                            '<span class="inline-flex items-center text-emerald-600"><svg class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>Met</span>' : 
+                            '<span class="inline-flex items-center text-red-600"><svg class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>Not Met</span>'}
+                    </p>
                 </div>
-                <div>
-                    <p style="color: #6b7280; font-size: 0.875rem;">Dispatch Time</p>
-                    <p>${formatDateTime(despatch.dispatch_time)}</p>
+                <div class="bg-slate-50 p-3 rounded-lg">
+                    <p class="text-xs text-slate-500 mb-1">Dispatch Time</p>
+                    <p class="text-sm text-slate-600">${formatDateTime(despatch.dispatch_time)}</p>
                 </div>
             </div>
             
-            <h3 style="margin-bottom: 1rem;">Cartons (${despatch.cartons.length})</h3>
-            <div class="table-container" style="margin-bottom: 2rem;">
-                <table>
-                    <thead>
+            <h3 class="text-lg font-semibold text-slate-900 mb-3">Cartons (${despatch.cartons.length})</h3>
+            <div class="overflow-x-auto mb-6">
+                <table class="w-full">
+                    <thead class="bg-slate-50">
                         <tr>
-                            <th>Carton ID</th>
-                            <th>Quantity</th>
+                            <th class="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Carton ID</th>
+                            <th class="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Quantity</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody class="divide-y divide-slate-100">
                         ${despatch.cartons.map(c => `
                             <tr>
-                                <td>${c.id}</td>
-                                <td>${c.quantity}</td>
+                                <td class="px-4 py-2 text-sm text-slate-600">${c.id}</td>
+                                <td class="px-4 py-2 text-sm text-slate-600">${c.quantity}</td>
                             </tr>
                         `).join('')}
                     </tbody>
                 </table>
             </div>
             
-            <h3 style="margin-bottom: 1rem;">Tracking History</h3>
-            <div class="timeline">
-                ${despatch.tracking.map(t => `
-                    <div class="timeline-item">
-                        <div class="timeline-date">${formatDateTime(t.time)}</div>
-                        <div class="timeline-title">${t.status.replace('_', ' ')}</div>
-                        <div class="timeline-description">${t.location}</div>
-                    </div>
-                `).join('')}
+            <h3 class="text-lg font-semibold text-slate-900 mb-3">Tracking History</h3>
+            <div class="max-w-2xl">
+                ${despatch.tracking.map(t => {
+                    const statusClass = t.status === 'DELIVERED' ? 'delivered' : 
+                                       t.status === 'PICKED_UP' ? 'picked-up' : '';
+                    return `
+                        <div class="timeline-item ${statusClass}">
+                            <div class="text-xs text-slate-500 mb-1">${formatDateTime(t.time)}</div>
+                            <div class="font-medium text-slate-900">${t.status.replace('_', ' ')}</div>
+                            <div class="text-sm text-slate-600 mt-1">${t.location}</div>
+                        </div>
+                    `;
+                }).join('')}
             </div>
         `;
         
-        document.getElementById('viewDespatchModal').classList.add('active');
+        modal.classList.remove('hidden');
+        setTimeout(() => {
+            modalContent.classList.remove('opacity-0', 'scale-95');
+            modalContent.classList.add('opacity-100', 'scale-100');
+        }, 10);
         
     } catch (error) {
         console.error('Error viewing despatch:', error);
@@ -414,12 +569,19 @@ async function viewDespatch(despatchId) {
 
 // Close view despatch modal
 function closeViewDespatchModal() {
-    document.getElementById('viewDespatchModal').classList.remove('active');
+    const modal = document.getElementById('viewDespatchModal');
+    const modalContent = document.getElementById('viewDespatchModalContent');
+    
+    modalContent.classList.remove('opacity-100', 'scale-100');
+    modalContent.classList.add('opacity-0', 'scale-95');
+    
+    setTimeout(() => {
+        modal.classList.add('hidden');
+    }, 300);
 }
 
 // Prepare despatch for a specific PO
 function prepareDespatch(poNumber) {
-    // Select the PO in the dropdown
     const poSelect = document.getElementById('despatchPO');
     for (let i = 0; i < poSelect.options.length; i++) {
         if (poSelect.options[i].text.includes(poNumber)) {
@@ -439,19 +601,23 @@ function printDespatch() {
             <head>
                 <title>Despatch Details</title>
                 <style>
-                    body { font-family: Arial, sans-serif; padding: 20px; }
+                    body { font-family: 'Inter', sans-serif; padding: 20px; background: #fff; }
                     .header { text-align: center; margin-bottom: 30px; }
-                    .details { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
-                    .label { font-weight: bold; color: #666; }
+                    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+                    .bg-slate-50 { background-color: #f8fafc; padding: 12px; border-radius: 8px; }
+                    .text-xs { font-size: 12px; color: #64748b; }
+                    .text-sm { font-size: 14px; }
+                    .font-medium { font-weight: 500; }
+                    .font-mono { font-family: monospace; }
                     table { width: 100%; border-collapse: collapse; margin: 20px 0; }
-                    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-                    th { background-color: #f2f2f2; }
+                    th, td { border: 1px solid #e2e8f0; padding: 8px; text-align: left; }
+                    th { background-color: #f8fafc; font-size: 12px; text-transform: uppercase; color: #64748b; }
                 </style>
             </head>
             <body>
                 <div class="header">
-                    <h1>Despatch Details</h1>
-                    <p>Generated on: ${new Date().toLocaleString()}</p>
+                    <h1 style="font-size: 24px; margin-bottom: 10px;">Despatch Details</h1>
+                    <p style="color: #64748b;">Generated on: ${new Date().toLocaleString()}</p>
                 </div>
                 ${printContent}
             </body>
@@ -461,7 +627,71 @@ function printDespatch() {
     printWindow.print();
 }
 
+// Setup search and filters
+function setupSearchAndFilters() {
+    const tabs = ['despatches', 'tracking', 'pending'];
+    
+    tabs.forEach(tab => {
+        const container = document.querySelector(`#${tab}Tab .bg-white .flex.items-center.justify-between`);
+        if (container) {
+            const searchInput = document.createElement('input');
+            searchInput.type = 'text';
+            searchInput.placeholder = `Search ${tab}...`;
+            searchInput.className = 'px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500';
+            searchInput.setAttribute('data-tab', tab);
+            
+            searchInput.addEventListener('input', (e) => {
+                filterTable(tab, e.target.value);
+            });
+            
+            container.appendChild(searchInput);
+        }
+    });
+}
+
+// Filter table
+function filterTable(tab, searchTerm) {
+    const tableIds = {
+        despatches: 'despatchesBody',
+        tracking: 'trackingBody',
+        pending: 'pendingBody'
+    };
+    
+    const tbody = document.getElementById(tableIds[tab]);
+    const rows = tbody.querySelectorAll('tr');
+    const term = searchTerm.toLowerCase();
+    
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        if (text.includes(term) || term === '') {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+
 // Helper functions
+function getTrackingStatusClass(status) {
+    const classes = {
+        'PICKED_UP': 'bg-amber-100 text-amber-800',
+        'IN_TRANSIT': 'bg-blue-100 text-blue-800',
+        'ARRIVED_HUB': 'bg-purple-100 text-purple-800',
+        'OUT_FOR_DELIVERY': 'bg-indigo-100 text-indigo-800',
+        'DELIVERED': 'bg-emerald-100 text-emerald-800'
+    };
+    return classes[status] || 'bg-slate-100 text-slate-800';
+}
+
+function isDeliveryNear(deliveryDate) {
+    if (!deliveryDate) return false;
+    const today = new Date();
+    const delivery = new Date(deliveryDate);
+    const diffTime = delivery - today;
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays <= 3 && diffDays >= 0;
+}
+
 function formatTime(dateString) {
     const date = new Date(dateString);
     return date.toLocaleTimeString('en-IN', {
@@ -483,21 +713,58 @@ function formatDateTime(dateString) {
 
 function formatDate(dateString) {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-IN');
+    return date.toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+    });
 }
 
 function showError(message) {
-    const errorDiv = document.createElement('div');
-    errorDiv.className = 'alert alert-danger';
-    errorDiv.textContent = message;
-    document.querySelector('.container').prepend(errorDiv);
-    setTimeout(() => errorDiv.remove(), 5000);
+    showToast(message, 'error');
+}
+
+function showSuccess(message) {
+    showToast(message, 'success');
+}
+
+function showToast(message, type = 'info') {
+    const toast = document.createElement('div');
+    const colors = {
+        error: 'bg-red-50 border-red-200 text-red-800',
+        success: 'bg-emerald-50 border-emerald-200 text-emerald-800',
+        info: 'bg-blue-50 border-blue-200 text-blue-800'
+    };
+
+    const icons = {
+        error: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />',
+        success: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />',
+        info: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />'
+    };
+
+    toast.className = `fixed top-20 right-6 ${colors[type]} border px-4 py-3 rounded-lg shadow-lg z-50 animate-slide-in`;
+    toast.innerHTML = `
+        <div class="flex items-center space-x-2">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                ${icons[type]}
+            </svg>
+            <span class="text-sm font-medium">${message}</span>
+        </div>
+    `;
+
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+        toast.style.animation = 'slide-out 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+    }, 5000);
 }
 
 function updateDateTime() {
     const now = new Date();
-    document.getElementById('currentDateTime').innerHTML = 
-        now.toLocaleDateString('en-IN', {
+    const element = document.getElementById('currentDateTime');
+    if (element) {
+        element.innerHTML = now.toLocaleDateString('en-IN', {
             weekday: 'long',
             year: 'numeric',
             month: 'long',
@@ -505,7 +772,52 @@ function updateDateTime() {
             hour: '2-digit',
             minute: '2-digit'
         });
+    }
 }
+
+// Add animation styles
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes slide-in {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+    
+    @keyframes slide-out {
+        from {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        to {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+    }
+    
+    @keyframes spin {
+        from {
+            transform: rotate(0deg);
+        }
+        to {
+            transform: rotate(360deg);
+        }
+    }
+    
+    .animate-slide-in {
+        animation: slide-in 0.3s ease forwards;
+    }
+    
+    .animate-spin {
+        animation: spin 1s linear infinite;
+    }
+`;
+document.head.appendChild(style);
 
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {

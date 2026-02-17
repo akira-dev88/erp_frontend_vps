@@ -1,170 +1,286 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Garment ERP - Packing</title>
-    <link rel="stylesheet" href="css/style.css">
+    <title>Garment ERP | Packing Section</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        .modal-transition {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .tab-transition {
+            transition: all 0.3s ease;
+        }
+        .table-row-hover:hover {
+            background-color: #f8fafc;
+        }
+        .badge-success {
+            background-color: #10b981;
+            color: white;
+        }
+        .badge-warning {
+            background-color: #f59e0b;
+            color: white;
+        }
+        .badge-danger {
+            background-color: #ef4444;
+            color: white;
+        }
+    </style>
 </head>
-
-<body>
-    <header class="header">
-        <div class="header-content">
-            <div class="logo">
-                <span>🧵</span>
-                <h1>Garment ERP/MES</h1>
+<body class="bg-slate-50">
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="h-10 w-10 bg-indigo-600 rounded-lg flex items-center justify-center">
+                        <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-slate-900">Garment ERP/MES</h1>
+                        <p class="text-sm text-slate-500">Packing Section</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-6">
+                    <div class="flex items-center space-x-3">
+                        <svg class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span class="text-sm font-medium text-slate-600" id="currentDateTime"></span>
+                    </div>
+                    <div class="h-8 w-8 bg-slate-100 rounded-full flex items-center justify-center">
+                        <svg class="h-5 w-5 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                    </div>
+                </div>
             </div>
-            <div class="date-time" id="currentDateTime"></div>
         </div>
     </header>
 
-    <nav class="nav">
-        <ul class="nav-menu">
-            <li class="nav-item">
-                <a href="dashboard.html" class="nav-link">
-                    <span>📊</span> Dashboard
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-slate-200">
+        <div class="px-6">
+            <div class="flex space-x-1 overflow-x-auto py-2">
+                <a href="dashboard.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                    </svg>
+                    <span>Dashboard</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="buyers.html" class="nav-link">
-                    <span>🏢</span> Buyers
+                <a href="buyers.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                    </svg>
+                    <span>Buyers</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="styles.html" class="nav-link">
-                    <span>👕</span> Styles
+                <a href="styles.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+                    </svg>
+                    <span>Styles</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="orders.html" class="nav-link">
-                    <span>📋</span> Orders
+                <a href="orders.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                    <span>Orders</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="fabric.html" class="nav-link">
-                    <span>🧶</span> Fabric
+                <a href="fabric.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                    </svg>
+                    <span>Fabric</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="cutting.html" class="nav-link">
-                    <span>✂️</span> Cutting
+                <a href="cutting.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z" />
+                    </svg>
+                    <span>Cutting</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="sewing.html" class="nav-link">
-                    <span>🪡</span> Sewing
+                <a href="sewing.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>Sewing</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="bundles.html" class="nav-link">
-                    <span>🔖</span> Bundles
+                <a href="bundles.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                    </svg>
+                    <span>Bundles</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="quality.html" class="nav-link">
-                    <span>✅</span> Quality
+                <a href="quality.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                    </svg>
+                    <span>Quality</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="packing.html" class="nav-link active">
-                    <span>📦</span> Packing
+                <a href="packing.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg bg-indigo-50 text-indigo-600 font-medium">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                    </svg>
+                    <span>Packing</span>
                 </a>
-            </li>
-            <li class="nav-item">
-                <a href="dispatch.html" class="nav-link">
-                    <span>🚚</span> Dispatch
+                <a href="dispatch.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                    </svg>
+                    <span>Dispatch</span>
                 </a>
-            </li>
-
-            <li class="nav-item">
-                <a href="reports.html" class="nav-link">
-                    <span>🚚</span> Reports
+                <a href="reports.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span>Reports</span>
                 </a>
-            </li>
-        </ul>
+            </div>
+        </div>
     </nav>
 
-    <main class="container">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
-            <h1 style="font-size: 1.875rem; font-weight: 600;">Packing Section</h1>
+    <!-- Main Content -->
+    <main class="p-6">
+        <!-- Header with actions -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
             <div>
-                <button class="btn btn-primary" onclick="openPackingModal()">
-                    <span>📦</span> Pack Garments
+                <h1 class="text-2xl font-bold text-slate-900">Packing Section</h1>
+                <p class="text-sm text-slate-500 mt-1">Manage garment packing, carton creation, and box audits</p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+                <button onclick="openPackingModal()" class="inline-flex items-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">
+                    <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                    </svg>
+                    Pack Garments
                 </button>
-                <button class="btn" onclick="openCartonModal()" style="margin-left: 0.5rem;">
-                    <span>📋</span> Create Carton
+                <button onclick="openCartonModal()" class="inline-flex items-center px-4 py-2 bg-white border border-slate-200 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 transition-colors">
+                    <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                    </svg>
+                    Create Carton
                 </button>
-                <button class="btn btn-success" onclick="openBoxAuditModal()" style="margin-left: 0.5rem;">
-                    <span>✅</span> Box Audit
+                <button onclick="openBoxAuditModal()" class="inline-flex items-center px-4 py-2 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 transition-colors">
+                    <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    Box Audit
                 </button>
             </div>
         </div>
 
         <!-- Packing Stats -->
-        <div class="stats-grid" id="packingStats">
-            <div class="stat-card">
-                <div class="stat-info">
-                    <h3>Packed Today</h3>
-                    <div class="stat-number" id="packedToday">0</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+            <div class="bg-white rounded-xl border border-slate-200 p-6 hover:shadow-lg transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Packed Today</p>
+                        <p class="text-2xl font-bold text-slate-900 mt-1" id="packedToday">0</p>
+                        <p class="text-xs text-emerald-600 mt-1">+15% vs yesterday</p>
+                    </div>
+                    <div class="h-12 w-12 bg-indigo-50 rounded-lg flex items-center justify-center">
+                        <svg class="h-6 w-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                        </svg>
+                    </div>
                 </div>
-                <div class="stat-icon">📦</div>
             </div>
-            <div class="stat-card">
-                <div class="stat-info">
-                    <h3>Cartons Created</h3>
-                    <div class="stat-number" id="cartonsToday">0</div>
+
+            <div class="bg-white rounded-xl border border-slate-200 p-6 hover:shadow-lg transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Cartons Created</p>
+                        <p class="text-2xl font-bold text-slate-900 mt-1" id="cartonsToday">0</p>
+                        <p class="text-xs text-blue-600 mt-1">12 total cartons</p>
+                    </div>
+                    <div class="h-12 w-12 bg-blue-50 rounded-lg flex items-center justify-center">
+                        <svg class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                        </svg>
+                    </div>
                 </div>
-                <div class="stat-icon">📋</div>
             </div>
-            <div class="stat-card">
-                <div class="stat-info">
-                    <h3>Audits Passed</h3>
-                    <div class="stat-number" id="auditsPassed">0</div>
+
+            <div class="bg-white rounded-xl border border-slate-200 p-6 hover:shadow-lg transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Audits Passed</p>
+                        <p class="text-2xl font-bold text-slate-900 mt-1" id="auditsPassed">0</p>
+                        <p class="text-xs text-emerald-600 mt-1">80% pass rate</p>
+                    </div>
+                    <div class="h-12 w-12 bg-emerald-50 rounded-lg flex items-center justify-center">
+                        <svg class="h-6 w-6 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
                 </div>
-                <div class="stat-icon">✅</div>
             </div>
-            <div class="stat-card">
-                <div class="stat-info">
-                    <h3>Pending Audit</h3>
-                    <div class="stat-number" id="pendingAudit">0</div>
+
+            <div class="bg-white rounded-xl border border-slate-200 p-6 hover:shadow-lg transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Pending Audit</p>
+                        <p class="text-2xl font-bold text-slate-900 mt-1" id="pendingAudit">0</p>
+                        <p class="text-xs text-amber-600 mt-1">Requires attention</p>
+                    </div>
+                    <div class="h-12 w-12 bg-amber-50 rounded-lg flex items-center justify-center">
+                        <svg class="h-6 w-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
                 </div>
-                <div class="stat-icon">⏳</div>
             </div>
         </div>
 
         <!-- Tabs -->
-        <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
-            <button class="btn btn-primary" onclick="switchTab('cartons')" id="tabCartonsBtn">Cartons</button>
-            <button class="btn" onclick="switchTab('packing')" id="tabPackingBtn">Packing Records</button>
-            <button class="btn" onclick="switchTab('audits')" id="tabAuditsBtn">Box Audits</button>
+        <div class="border-b border-slate-200 mb-6">
+            <nav class="flex space-x-4">
+                <button onclick="switchTab('cartons')" id="tabCartonsBtn" class="px-4 py-2 text-sm font-medium border-b-2 border-indigo-600 text-indigo-600">
+                    Cartons
+                </button>
+                <button onclick="switchTab('packing')" id="tabPackingBtn" class="px-4 py-2 text-sm font-medium text-slate-500 hover:text-slate-700">
+                    Packing Records
+                </button>
+                <button onclick="switchTab('audits')" id="tabAuditsBtn" class="px-4 py-2 text-sm font-medium text-slate-500 hover:text-slate-700">
+                    Box Audits
+                </button>
+            </nav>
         </div>
 
         <!-- Cartons Tab -->
         <div id="cartonsTab" class="tab-content">
-            <div class="card">
-                <div class="card-header">
-                    <h2 class="card-title">Cartons</h2>
-                    <span id="cartonsCount" style="color: #6b7280;"></span>
+            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-200 bg-slate-50">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-semibold text-slate-900">Cartons</h2>
+                        <span class="text-sm text-slate-600" id="cartonsCount">0 cartons</span>
+                    </div>
                 </div>
-                <div class="table-container">
-                    <table id="cartonsTable">
-                        <thead>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-slate-50 border-b border-slate-200">
                             <tr>
-                                <th>Carton ID</th>
-                                <th>PO Number</th>
-                                <th>Carton #</th>
-                                <th>Size Ratio</th>
-                                <th>Quantity</th>
-                                <th>Gross Weight</th>
-                                <th>Shade Sorting</th>
-                                <th>Status</th>
-                                <th>Actions</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Carton ID</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">PO Number</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Carton #</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Size Ratio</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Quantity</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Gross Weight</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Shade Sorting</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
                             </tr>
                         </thead>
-                        <tbody id="cartonsBody">
+                        <tbody id="cartonsBody" class="divide-y divide-slate-100">
                             <tr>
-                                <td colspan="9" style="text-align: center;">Loading...</td>
+                                <td colspan="9" class="px-6 py-8 text-center text-sm text-slate-500">Loading...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -173,30 +289,32 @@
         </div>
 
         <!-- Packing Records Tab -->
-        <div id="packingTab" class="tab-content" style="display: none;">
-            <div class="card">
-                <div class="card-header">
-                    <h2 class="card-title">Packing Records</h2>
-                    <span id="packingCount" style="color: #6b7280;"></span>
+        <div id="packingTab" class="tab-content hidden">
+            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-200 bg-slate-50">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-semibold text-slate-900">Packing Records</h2>
+                        <span class="text-sm text-slate-600" id="packingCount">0 records</span>
+                    </div>
                 </div>
-                <div class="table-container">
-                    <table id="packingTable">
-                        <thead>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-slate-50 border-b border-slate-200">
                             <tr>
-                                <th>Packing ID</th>
-                                <th>Bundle</th>
-                                <th>Poly Thickness</th>
-                                <th>Hanger Type</th>
-                                <th>Barcode</th>
-                                <th>Match Order</th>
-                                <th>Packed By</th>
-                                <th>Time</th>
-                                <th>Actions</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Packing ID</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Bundle</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Poly Thickness</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Hanger Type</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Barcode</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Match Order</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Packed By</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Time</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
                             </tr>
                         </thead>
-                        <tbody id="packingBody">
+                        <tbody id="packingBody" class="divide-y divide-slate-100">
                             <tr>
-                                <td colspan="9" style="text-align: center;">Loading...</td>
+                                <td colspan="9" class="px-6 py-8 text-center text-sm text-slate-500">Loading...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -205,29 +323,31 @@
         </div>
 
         <!-- Box Audits Tab -->
-        <div id="auditsTab" class="tab-content" style="display: none;">
-            <div class="card">
-                <div class="card-header">
-                    <h2 class="card-title">Box Audits</h2>
-                    <span id="auditsCount" style="color: #6b7280;"></span>
+        <div id="auditsTab" class="tab-content hidden">
+            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-200 bg-slate-50">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-semibold text-slate-900">Box Audits</h2>
+                        <span class="text-sm text-slate-600" id="auditsCount">0 audits</span>
+                    </div>
                 </div>
-                <div class="table-container">
-                    <table id="auditsTable">
-                        <thead>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-slate-50 border-b border-slate-200">
                             <tr>
-                                <th>Carton ID</th>
-                                <th>Marking Verified</th>
-                                <th>Shade Sorting</th>
-                                <th>Drop Test</th>
-                                <th>PO Spec Match</th>
-                                <th>Auditor</th>
-                                <th>Time</th>
-                                <th>Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Carton ID</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Marking Verified</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Shade Sorting</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Drop Test</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">PO Spec Match</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Auditor</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Time</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
                             </tr>
                         </thead>
-                        <tbody id="auditsBody">
+                        <tbody id="auditsBody" class="divide-y divide-slate-100">
                             <tr>
-                                <td colspan="8" style="text-align: center;">Loading...</td>
+                                <td colspan="8" class="px-6 py-8 text-center text-sm text-slate-500">Loading...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -237,200 +357,233 @@
     </main>
 
     <!-- Packing Modal -->
-    <div id="packingModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Pack Garments</h2>
-                <span class="close" onclick="closePackingModal()">&times;</span>
-            </div>
-            <div class="modal-body">
-                <form id="packingForm" onsubmit="event.preventDefault();">
-                    <div class="form-group">
-                        <label class="form-label">Bundle *</label>
-                        <select id="packBundle" class="form-control" required>
-                            <option value="">Select Bundle</option>
-                        </select>
+    <div id="packingModal" class="fixed inset-0 z-50 hidden" aria-modal="true" role="dialog">
+        <div class="fixed inset-0 bg-black/50 transition-opacity" onclick="closePackingModal()"></div>
+        <div class="fixed inset-0 overflow-y-auto">
+            <div class="flex min-h-full items-center justify-center p-4">
+                <div class="relative bg-white rounded-xl shadow-xl w-full max-w-2xl transform transition-all opacity-0 scale-95" id="packingModalContent">
+                    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+                        <h2 class="text-xl font-semibold text-slate-900">Pack Garments</h2>
+                        <button onclick="closePackingModal()" class="text-slate-400 hover:text-slate-500 transition-colors">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
                     </div>
+                    
+                    <div class="px-6 py-4">
+                        <form id="packingForm" onsubmit="event.preventDefault();" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Bundle *</label>
+                                <select id="packBundle" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required>
+                                    <option value="">Select Bundle</option>
+                                </select>
+                            </div>
 
-                    <div class="form-group">
-                        <label class="form-label">Poly Thickness (mm) *</label>
-                        <input type="number" id="polyThickness" class="form-control" step="0.01" min="0" required>
-                    </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Poly Thickness (mm) *</label>
+                                <input type="number" id="polyThickness" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" step="0.01" min="0" required>
+                            </div>
 
-                    <div class="form-group">
-                        <label class="form-label">Hanger Type</label>
-                        <select id="hangerType" class="form-control">
-                            <option value="">No Hanger</option>
-                            <option value="PLASTIC">Plastic Hanger</option>
-                            <option value="WOOD">Wood Hanger</option>
-                            <option value="METAL">Metal Hanger</option>
-                        </select>
-                    </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Hanger Type</label>
+                                <select id="hangerType" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                                    <option value="">No Hanger</option>
+                                    <option value="PLASTIC">Plastic Hanger</option>
+                                    <option value="WOOD">Wood Hanger</option>
+                                    <option value="METAL">Metal Hanger</option>
+                                </select>
+                            </div>
 
-                    <div class="form-group">
-                        <label class="form-label">Barcode *</label>
-                        <input type="text" id="barcode" class="form-control" placeholder="Scan or enter barcode"
-                            required>
-                    </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Barcode *</label>
+                                <div class="relative">
+                                    <input type="text" id="barcode" class="w-full px-3 py-2 pl-10 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" placeholder="Scan or enter barcode" required>
+                                    <svg class="absolute left-3 top-2.5 h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+                                    </svg>
+                                </div>
+                            </div>
 
-                    <div class="form-group">
-                        <label class="form-check">
-                            <input type="checkbox" id="barcodeMatch" checked>
-                            <label>Barcode matches order specification</label>
-                        </label>
-                    </div>
+                            <div class="flex items-center space-x-2">
+                                <input type="checkbox" id="barcodeMatch" class="h-4 w-4 text-indigo-600 border-slate-200 rounded focus:ring-indigo-500" checked>
+                                <label for="barcodeMatch" class="text-sm text-slate-700">Barcode matches order specification</label>
+                            </div>
 
-                    <div class="form-group">
-                        <label class="form-label">Packed By</label>
-                        <input type="text" id="packedBy" class="form-control" value="PACK-001">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Packed By</label>
+                                <input type="text" id="packedBy" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" value="PACK-001">
+                            </div>
+                        </form>
                     </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button class="btn" onclick="closePackingModal()">Cancel</button>
-                <button class="btn btn-primary" onclick="packGarments()">Pack Garments</button>
+                    
+                    <div class="flex items-center justify-end space-x-3 px-6 py-4 border-t border-slate-200 bg-slate-50 rounded-b-xl">
+                        <button onclick="closePackingModal()" class="px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-800 transition-colors">Cancel</button>
+                        <button onclick="packGarments()" class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">Pack Garments</button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
     <!-- Create Carton Modal -->
-    <div id="cartonModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Create Carton</h2>
-                <span class="close" onclick="closeCartonModal()">&times;</span>
-            </div>
-            <div class="modal-body">
-                <form id="cartonForm" onsubmit="event.preventDefault();">
-                    <div class="form-group">
-                        <label class="form-label">PO Number *</label>
-                        <select id="cartonPO" class="form-control" required>
-                            <option value="">Select PO</option>
-                        </select>
+    <div id="cartonModal" class="fixed inset-0 z-50 hidden" aria-modal="true" role="dialog">
+        <div class="fixed inset-0 bg-black/50 transition-opacity" onclick="closeCartonModal()"></div>
+        <div class="fixed inset-0 overflow-y-auto">
+            <div class="flex min-h-full items-center justify-center p-4">
+                <div class="relative bg-white rounded-xl shadow-xl w-full max-w-3xl transform transition-all opacity-0 scale-95" id="cartonModalContent">
+                    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+                        <h2 class="text-xl font-semibold text-slate-900">Create Carton</h2>
+                        <button onclick="closeCartonModal()" class="text-slate-400 hover:text-slate-500 transition-colors">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
                     </div>
+                    
+                    <div class="px-6 py-4 max-h-[calc(100vh-200px)] overflow-y-auto">
+                        <form id="cartonForm" onsubmit="event.preventDefault();" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">PO Number *</label>
+                                <select id="cartonPO" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required>
+                                    <option value="">Select PO</option>
+                                </select>
+                            </div>
 
-                    <div class="form-group">
-                        <label class="form-label">Bundles *</label>
-                        <select id="cartonBundles" class="form-control" multiple size="5" required>
-                            <option value="">Select Bundles</option>
-                        </select>
-                        <small>Hold Ctrl/Cmd to select multiple bundles</small>
-                    </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Bundles *</label>
+                                <select id="cartonBundles" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" multiple size="5" required>
+                                    <option value="">Select Bundles</option>
+                                </select>
+                                <p class="text-xs text-slate-500 mt-1">Hold Ctrl/Cmd to select multiple bundles</p>
+                            </div>
 
-                    <div class="form-group">
-                        <label class="form-label">Size Ratio (JSON) *</label>
-                        <textarea id="sizeRatio" class="form-control" rows="3"
-                            placeholder='{"S": 10, "M": 20, "L": 15, "XL": 5}' required></textarea>
-                    </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Size Ratio (JSON) *</label>
+                                <textarea id="sizeRatio" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent font-mono text-sm" rows="3" placeholder='{"S": 10, "M": 20, "L": 15, "XL": 5}' required></textarea>
+                            </div>
 
-                    <div class="row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                        <div class="form-group">
-                            <label class="form-label">Quantity *</label>
-                            <input type="number" id="cartonQty" class="form-control" min="1" required>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Gross Weight (kg) *</label>
-                            <input type="number" id="grossWeight" class="form-control" step="0.1" min="0" required>
-                        </div>
-                    </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Quantity *</label>
+                                    <input type="number" id="cartonQty" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" min="1" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Gross Weight (kg) *</label>
+                                    <input type="number" id="grossWeight" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" step="0.1" min="0" required>
+                                </div>
+                            </div>
 
-                    <div class="form-group">
-                        <label class="form-label">Net Weight (kg)</label>
-                        <input type="number" id="netWeight" class="form-control" step="0.1" min="0">
-                    </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Net Weight (kg)</label>
+                                    <input type="number" id="netWeight" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" step="0.1" min="0">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Carton Dimensions</label>
+                                    <input type="text" id="dimensions" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" placeholder="e.g., 50x40x30">
+                                </div>
+                            </div>
 
-                    <div class="form-group">
-                        <label class="form-label">Carton Dimensions (LxWxH cm)</label>
-                        <input type="text" id="dimensions" class="form-control" placeholder="e.g., 50x40x30">
-                    </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Packing Slip Qty *</label>
+                                    <input type="number" id="packingSlipQty" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" min="1" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Shade Sorting *</label>
+                                    <select id="shadeSorting" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required>
+                                        <option value="SOLID">Solid (Single Shade)</option>
+                                        <option value="MIXED">Mixed Shades</option>
+                                    </select>
+                                </div>
+                            </div>
 
-                    <div class="form-group">
-                        <label class="form-label">Packing Slip Quantity *</label>
-                        <input type="number" id="packingSlipQty" class="form-control" min="1" required>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Sealed By</label>
+                                    <input type="text" id="sealedBy" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" value="PACK-001">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Total Cartons (for PO)</label>
+                                    <input type="number" id="totalCartons" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" min="1" value="10">
+                                </div>
+                            </div>
+                        </form>
                     </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Shade Sorting *</label>
-                        <select id="shadeSorting" class="form-control" required>
-                            <option value="SOLID">Solid (Single Shade)</option>
-                            <option value="MIXED">Mixed Shades</option>
-                        </select>
+                    
+                    <div class="flex items-center justify-end space-x-3 px-6 py-4 border-t border-slate-200 bg-slate-50 rounded-b-xl">
+                        <button onclick="closeCartonModal()" class="px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-800 transition-colors">Cancel</button>
+                        <button onclick="createCarton()" class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">Create Carton</button>
                     </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Sealed By</label>
-                        <input type="text" id="sealedBy" class="form-control" value="PACK-001">
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Total Cartons (for this PO)</label>
-                        <input type="number" id="totalCartons" class="form-control" min="1" value="10">
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button class="btn" onclick="closeCartonModal()">Cancel</button>
-                <button class="btn btn-primary" onclick="createCarton()">Create Carton</button>
+                </div>
             </div>
         </div>
     </div>
 
     <!-- Box Audit Modal -->
-    <div id="boxAuditModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Box Audit</h2>
-                <span class="close" onclick="closeBoxAuditModal()">&times;</span>
-            </div>
-            <div class="modal-body">
-                <form id="boxAuditForm" onsubmit="event.preventDefault();">
-                    <div class="form-group">
-                        <label class="form-label">Carton *</label>
-                        <select id="auditCarton" class="form-control" required>
-                            <option value="">Select Carton</option>
-                        </select>
+    <div id="boxAuditModal" class="fixed inset-0 z-50 hidden" aria-modal="true" role="dialog">
+        <div class="fixed inset-0 bg-black/50 transition-opacity" onclick="closeBoxAuditModal()"></div>
+        <div class="fixed inset-0 overflow-y-auto">
+            <div class="flex min-h-full items-center justify-center p-4">
+                <div class="relative bg-white rounded-xl shadow-xl w-full max-w-2xl transform transition-all opacity-0 scale-95" id="boxAuditModalContent">
+                    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+                        <h2 class="text-xl font-semibold text-slate-900">Box Audit</h2>
+                        <button onclick="closeBoxAuditModal()" class="text-slate-400 hover:text-slate-500 transition-colors">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
                     </div>
+                    
+                    <div class="px-6 py-4">
+                        <form id="boxAuditForm" onsubmit="event.preventDefault();" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Carton *</label>
+                                <select id="auditCarton" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required>
+                                    <option value="">Select Carton</option>
+                                </select>
+                            </div>
 
-                    <div class="form-group">
-                        <label class="form-check">
-                            <input type="checkbox" id="markingVerified">
-                            <label>Carton Marking Verified</label>
-                        </label>
-                    </div>
+                            <div class="bg-slate-50 p-4 rounded-lg space-y-3">
+                                <div class="flex items-center space-x-2">
+                                    <input type="checkbox" id="markingVerified" class="h-4 w-4 text-indigo-600 border-slate-200 rounded focus:ring-indigo-500">
+                                    <label for="markingVerified" class="text-sm text-slate-700">Carton Marking Verified</label>
+                                </div>
 
-                    <div class="form-group">
-                        <label class="form-label">Shade Sorting Verified</label>
-                        <input type="text" id="shadeVerified" class="form-control" placeholder="e.g., SOLID">
-                    </div>
+                                <div class="flex items-center space-x-2">
+                                    <input type="checkbox" id="dropTestPassed" class="h-4 w-4 text-indigo-600 border-slate-200 rounded focus:ring-indigo-500">
+                                    <label for="dropTestPassed" class="text-sm text-slate-700">Drop Test Passed</label>
+                                </div>
 
-                    <div class="form-group">
-                        <label class="form-check">
-                            <input type="checkbox" id="dropTestPassed">
-                            <label>Drop Test Passed</label>
-                        </label>
-                    </div>
+                                <div class="flex items-center space-x-2">
+                                    <input type="checkbox" id="poSpecMatch" class="h-4 w-4 text-indigo-600 border-slate-200 rounded focus:ring-indigo-500">
+                                    <label for="poSpecMatch" class="text-sm text-slate-700">PO Specification Match</label>
+                                </div>
+                            </div>
 
-                    <div class="form-group">
-                        <label class="form-label">Drop Test Report</label>
-                        <textarea id="dropTestReport" class="form-control" rows="2"></textarea>
-                    </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Shade Sorting Verified</label>
+                                <input type="text" id="shadeVerified" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" placeholder="e.g., SOLID">
+                            </div>
 
-                    <div class="form-group">
-                        <label class="form-check">
-                            <input type="checkbox" id="poSpecMatch">
-                            <label>PO Specification Match</label>
-                        </label>
-                    </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Drop Test Report</label>
+                                <textarea id="dropTestReport" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" rows="2"></textarea>
+                            </div>
 
-                    <div class="form-group">
-                        <label class="form-label">Auditor ID</label>
-                        <input type="text" id="auditorId" class="form-control" value="AUDIT-001">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Auditor ID</label>
+                                <input type="text" id="auditorId" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" value="AUDIT-001">
+                            </div>
+                        </form>
                     </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button class="btn" onclick="closeBoxAuditModal()">Cancel</button>
-                <button class="btn btn-primary" onclick="submitBoxAudit()">Submit Audit</button>
+                    
+                    <div class="flex items-center justify-end space-x-3 px-6 py-4 border-t border-slate-200 bg-slate-50 rounded-b-xl">
+                        <button onclick="closeBoxAuditModal()" class="px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-800 transition-colors">Cancel</button>
+                        <button onclick="submitBoxAudit()" class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">Submit Audit</button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -438,5 +591,4 @@
     <script src="js/api.js"></script>
     <script src="js/packing.js"></script>
 </body>
-
 </html>
