@@ -132,16 +132,106 @@ function updateOrderProgressChart(data) {
 // Update stage distribution chart (with custom left-aligned scrollable legend)
 function updateStageDistributionChart(data) {
     const canvas = document.getElementById('stageDistributionChart');
+    if (!canvas) return;
+
     const ctx = canvas.getContext('2d');
 
     if (stageChart) {
         stageChart.destroy();
     }
 
-    const stages = data.map(item => item.stage_name);
-    const bundleCounts = data.map(item => item.bundle_count || 0);
+    // Check if data exists and is an array
+    if (!data || !Array.isArray(data) || data.length === 0) {
+        console.warn('No stage distribution data available');
 
-    // Keep your palette, but extend it so all stages get a color
+        // Clear the canvas
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Show message in legend
+        const legendEl = document.getElementById('stageLegend');
+        if (legendEl) {
+            legendEl.innerHTML = '<div class="stage-legend-item" style="justify-content: center; color: #64748b;">No data available</div>';
+        }
+
+        // Create empty chart
+        stageChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['No Data'],
+                datasets: [{
+                    data: [1],
+                    backgroundColor: ['#e2e8f0'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { enabled: false }
+                },
+                cutout: '65%'
+            }
+        });
+        return;
+    }
+
+    // Ensure data has the expected structure
+    const stages = data.map(item => item.stage_name || 'Unknown Stage');
+    const bundleCounts = data.map(item => {
+        const count = parseInt(item.bundle_count) || 0;
+        return count;
+    });
+
+    // Check if all bundle counts are zero
+    const totalBundles = bundleCounts.reduce((a, b) => a + b, 0);
+    if (totalBundles === 0) {
+        console.warn('All bundle counts are zero');
+
+        const legendEl = document.getElementById('stageLegend');
+        if (legendEl) {
+            legendEl.innerHTML = '<div class="stage-legend-item" style="justify-content: center; color: #64748b;">No active bundles</div>';
+        }
+
+        // Create chart with zeros but show message
+        stageChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: stages,
+                datasets: [{
+                    data: bundleCounts,
+                    backgroundColor: generateColors(stages.length),
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1e293b',
+                        titleColor: '#f8fafc',
+                        bodyColor: '#cbd5e1',
+                        callbacks: {
+                            label: function (context) {
+                                const label = context.label || '';
+                                const value = context.raw || 0;
+                                return `${label}: ${value} bundles`;
+                            }
+                        }
+                    }
+                },
+                cutout: '65%'
+            }
+        });
+
+        renderStageLegend(stageChart);
+        return;
+    }
+
+    // Normal chart creation with data
     const palette = [
         '#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
         '#ec4899', '#14b8a6', '#f97316', '#6b7280', '#1e40af',
@@ -165,10 +255,7 @@ function updateStageDistributionChart(data) {
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
-                // ✅ turn off Chart.js legend because we're rendering our own HTML legend
                 legend: { display: false },
-
-                // ✅ your tooltip config preserved (with safe total=0 handling)
                 tooltip: {
                     backgroundColor: '#1e293b',
                     titleColor: '#f8fafc',
@@ -188,8 +275,19 @@ function updateStageDistributionChart(data) {
         }
     });
 
-    // ✅ build left-aligned legend list
     renderStageLegend(stageChart);
+}
+
+// Helper function to generate colors
+function generateColors(count) {
+    const palette = [
+        '#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
+        '#ec4899', '#14b8a6', '#f97316', '#6b7280', '#1e40af',
+        '#22c55e', '#0ea5e9', '#a855f7', '#f43f5e', '#84cc16',
+        '#06b6d4', '#fb7185', '#334155', '#eab308'
+    ];
+
+    return Array(count).fill(0).map((_, i) => palette[i % palette.length]);
 }
 
 // Custom HTML legend renderer (left aligned / vertical / scrollable)
