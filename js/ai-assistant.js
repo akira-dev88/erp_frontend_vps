@@ -5,13 +5,13 @@ let aiAssistantOpen = false;
 function toggleAIAssistant() {
     const panel = document.getElementById('aiAssistantPanel');
     const fabIcon = document.getElementById('fabIcon');
-    
+
     if (aiAssistantOpen) {
         // Close panel
         panel.classList.add('hidden');
         panel.classList.remove('scale-100', 'opacity-100');
         panel.classList.add('scale-95', 'opacity-0');
-        
+
         // Change icon back to chat
         fabIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />`;
     } else {
@@ -21,11 +21,11 @@ function toggleAIAssistant() {
             panel.classList.remove('scale-95', 'opacity-0');
             panel.classList.add('scale-100', 'opacity-100');
         }, 10);
-        
+
         // Change icon to close
         fabIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />`;
     }
-    
+
     aiAssistantOpen = !aiAssistantOpen;
 }
 
@@ -40,16 +40,16 @@ function handleAIKeyPress(event) {
 function sendAIMessage() {
     const input = document.getElementById('aiUserInput');
     const message = input.value.trim();
-    
+
     if (!message) return;
-    
+
     // Add user message to chat
     addUserMessage(message);
     input.value = '';
-    
+
     // Show typing indicator
     showAITyping();
-    
+
     // Simulate AI response after delay
     setTimeout(() => {
         removeAITyping();
@@ -61,7 +61,7 @@ function sendAIMessage() {
 // Add user message to chat
 function addUserMessage(message) {
     const chatArea = document.getElementById('aiChatMessages');
-    
+
     const messageDiv = document.createElement('div');
     messageDiv.className = 'flex items-start space-x-2 mb-4 justify-end';
     messageDiv.innerHTML = `
@@ -74,7 +74,7 @@ function addUserMessage(message) {
             </svg>
         </div>
     `;
-    
+
     chatArea.appendChild(messageDiv);
     chatArea.scrollTop = chatArea.scrollHeight;
 }
@@ -82,7 +82,7 @@ function addUserMessage(message) {
 // Add AI message to chat
 function addAIMessage(message, suggestions = []) {
     const chatArea = document.getElementById('aiChatMessages');
-    
+
     const messageDiv = document.createElement('div');
     messageDiv.className = 'flex items-start space-x-2 mb-4';
     messageDiv.innerHTML = `
@@ -100,7 +100,7 @@ function addAIMessage(message, suggestions = []) {
             ` : ''}
         </div>
     `;
-    
+
     chatArea.appendChild(messageDiv);
     chatArea.scrollTop = chatArea.scrollHeight;
 }
@@ -108,7 +108,7 @@ function addAIMessage(message, suggestions = []) {
 // Show typing indicator
 function showAITyping() {
     const chatArea = document.getElementById('aiChatMessages');
-    
+
     const typingDiv = document.createElement('div');
     typingDiv.id = 'aiTypingIndicator';
     typingDiv.className = 'flex items-start space-x-2 mb-4';
@@ -126,7 +126,7 @@ function showAITyping() {
             </div>
         </div>
     `;
-    
+
     chatArea.appendChild(typingDiv);
     chatArea.scrollTop = chatArea.scrollHeight;
 }
@@ -156,7 +156,7 @@ function escapeHTML(text) {
 function getAIResponse(message) {
     const currentPage = window.location.pathname.split('/').pop();
     const lowerMessage = message.toLowerCase();
-    
+
     // Page-specific responses
     if (currentPage.includes('dashboard')) {
         return getDashboardResponse(lowerMessage);
@@ -183,7 +183,10 @@ function getAIResponse(message) {
     } else if (currentPage.includes('reports')) {
         return getReportsResponse(lowerMessage);
     }
-    
+    else if (currentPage.includes('tc')) {
+        return getTCResponse(lowerMessage);
+    }
+
     // Generic responses
     return getGenericResponse(lowerMessage);
 }
@@ -196,7 +199,7 @@ function getDashboardResponse(message) {
         'How to track orders?',
         'Explain dashboard widgets'
     ];
-    
+
     if (message.includes('summary') || message.includes('overview')) {
         return {
             text: 'The dashboard shows key metrics including active orders, production output, quality stats, and stage-wise bundle distribution. You can see real-time updates on order progress and defect analysis.',
@@ -213,7 +216,7 @@ function getDashboardResponse(message) {
             suggestions
         };
     }
-    
+
     return {
         text: 'I can help you understand the dashboard metrics, production statistics, and quality indicators. What specific information would you like?',
         suggestions
@@ -227,7 +230,7 @@ function getOrdersResponse(message) {
         'Track order progress',
         'Update order status'
     ];
-    
+
     if (message.includes('create')) {
         return {
             text: 'To create a new order, click the "Create New Order" button. Fill in PO number, select buyer and style, set dates and quantity. The system will automatically track progress.',
@@ -244,7 +247,7 @@ function getOrdersResponse(message) {
             suggestions
         };
     }
-    
+
     return {
         text: 'I can help you manage orders - creating, tracking, updating status, and monitoring progress. What would you like to know?',
         suggestions
@@ -258,7 +261,7 @@ function getBuyersResponse(message) {
         'Manage buyer contacts',
         'View buyer orders'
     ];
-    
+
     if (message.includes('add') || message.includes('new')) {
         return {
             text: 'Click "Add New Buyer" button. Fill in buyer code, name, contact details, and AQL standard. AQL (Acceptable Quality Level) determines inspection criteria.',
@@ -275,7 +278,7 @@ function getBuyersResponse(message) {
             suggestions
         };
     }
-    
+
     return {
         text: 'I can help you manage buyer information, AQL standards, and view order history. What do you need?',
         suggestions
@@ -289,7 +292,7 @@ function getStylesResponse(message) {
         'Style categories',
         'Track style production'
     ];
-    
+
     if (message.includes('sam')) {
         return {
             text: 'SAM (Standard Allowed Minutes) is the time allowed to complete an operation. It\'s used for production planning, line balancing, and efficiency calculation.',
@@ -301,7 +304,7 @@ function getStylesResponse(message) {
             suggestions
         };
     }
-    
+
     return {
         text: 'Styles define your products - each has a unique code, name, category, fabric type, and SAM value. How can I assist?',
         suggestions
@@ -315,7 +318,7 @@ function getFabricResponse(message) {
         'What is relaxation?',
         '4-point inspection system'
     ];
-    
+
     if (message.includes('inward')) {
         return {
             text: 'Fabric Inward (GRN) records incoming fabric. Fill supplier details, invoice, roll ID, fabric type, shade, GSM, and quantity. Status updates through inspection and relaxation.',
@@ -332,7 +335,7 @@ function getFabricResponse(message) {
             suggestions
         };
     }
-    
+
     return {
         text: 'I can help with fabric inward, inspection, relaxation, and catalog management. What would you like to know?',
         suggestions
@@ -346,7 +349,7 @@ function getCuttingResponse(message) {
         'Panel inspection rules',
         'Cutting efficiency'
     ];
-    
+
     if (message.includes('marker')) {
         return {
             text: 'CAD markers define cutting layouts. Efficiency should be ≥82% for optimal fabric utilization. Higher efficiency means less fabric waste.',
@@ -363,7 +366,7 @@ function getCuttingResponse(message) {
             suggestions
         };
     }
-    
+
     return {
         text: 'I can guide you through marker creation, spreading, cutting, and panel inspection. What do you need help with?',
         suggestions
@@ -377,7 +380,7 @@ function getSewingResponse(message) {
         'Line efficiency',
         'Operator performance'
     ];
-    
+
     if (message.includes('load') || message.includes('line')) {
         return {
             text: 'Loading a line assigns bundles to production. Select line, PO, bundles, and set operator count. Plan quantity should match load quantity.',
@@ -394,7 +397,7 @@ function getSewingResponse(message) {
             suggestions
         };
     }
-    
+
     return {
         text: 'I can help with line loading, operation recording, efficiency tracking, and operator management. How can I assist?',
         suggestions
@@ -408,7 +411,7 @@ function getBundlesResponse(message) {
         'Bundle lifecycle',
         'What is rework?'
     ];
-    
+
     if (message.includes('create')) {
         return {
             text: 'Create bundles from cut panels. Bundle size must be 25 or 50 pieces. Each bundle gets a unique ID for tracking through all stages.',
@@ -425,7 +428,7 @@ function getBundlesResponse(message) {
             suggestions
         };
     }
-    
+
     return {
         text: 'Bundles are the core tracking units. I can help with creation, movement, rework, and lifecycle management. What do you need?',
         suggestions
@@ -439,7 +442,7 @@ function getQualityResponse(message) {
         'Metal detection',
         'Defect classification'
     ];
-    
+
     if (message.includes('aql')) {
         return {
             text: 'AQL (Acceptable Quality Level) determines inspection sample size and acceptance criteria. Use the calculator for quick reference.',
@@ -456,7 +459,7 @@ function getQualityResponse(message) {
             suggestions
         };
     }
-    
+
     return {
         text: 'I can explain AQL standards, inspection procedures, defect classification, and quality metrics. How can I help?',
         suggestions
@@ -470,7 +473,7 @@ function getPackingResponse(message) {
         'Box audit process',
         'Size ratio format'
     ];
-    
+
     if (message.includes('pack')) {
         return {
             text: 'Packing records individual garment packing. Scan barcode, record poly thickness, and verify matches order specification.',
@@ -487,7 +490,7 @@ function getPackingResponse(message) {
             suggestions
         };
     }
-    
+
     return {
         text: 'I can guide you through packing, carton creation, box audit, and quality checks. What do you need help with?',
         suggestions
@@ -501,7 +504,7 @@ function getDispatchResponse(message) {
         'E-way bill format',
         'Pending orders'
     ];
-    
+
     if (message.includes('despatch')) {
         return {
             text: 'Create despatch for orders ready to ship. Select PO, cartons, enter e-way bill, vehicle, seal, and LR numbers. Track shipments in real-time.',
@@ -518,7 +521,7 @@ function getDispatchResponse(message) {
             suggestions
         };
     }
-    
+
     return {
         text: 'I can help with despatch creation, tracking updates, e-way bills, and pending order management. What would you like to know?',
         suggestions
@@ -532,7 +535,7 @@ function getReportsResponse(message) {
         'Export options',
         'Custom date range'
     ];
-    
+
     if (message.includes('production')) {
         return {
             text: 'Production reports show daily output, order completion, and efficiency metrics. Filter by period and export to PDF/Excel.',
@@ -549,7 +552,7 @@ function getReportsResponse(message) {
             suggestions
         };
     }
-    
+
     return {
         text: 'I can help generate various reports, analyze data, and export in different formats. What report do you need?',
         suggestions
@@ -563,7 +566,7 @@ function getGenericResponse(message) {
         'Get help',
         'Contact support'
     ];
-    
+
     if (message.includes('navigate') || message.includes('menu')) {
         return {
             text: 'Use the top navigation menu to switch between modules: Dashboard, Buyers, Styles, Orders, Fabric, Cutting, Sewing, Bundles, Quality, Packing, Dispatch, Reports.',
@@ -580,22 +583,58 @@ function getGenericResponse(message) {
             suggestions
         };
     }
-    
+
     return {
         text: 'I\'m your AI assistant for the Garment ERP/MES system. I can help you understand features, processes, and navigate the system. What would you like to know?',
         suggestions
     };
 }
 
+function getTCResponse(message) {
+    const suggestions = [
+        'What is Transfer Certificate?',
+        'How to create TC?',
+        'TC approval process',
+        'TC validity period'
+    ];
+
+    if (message.includes('what is') || message.includes('transfer certificate')) {
+        return {
+            text: 'A Transfer Certificate (TC) is an official document that certifies the transfer of goods from the manufacturer to the buyer. It includes details like PO number, buyer information, quantity, value, and terms.',
+            suggestions
+        };
+    } else if (message.includes('create')) {
+        return {
+            text: 'To create a TC, click "Create New TC" button. Fill in PO number, buyer, issue date, valid until date, quantity, unit value, description, and terms. The TC will be created with PENDING status.',
+            suggestions
+        };
+    } else if (message.includes('approv')) {
+        return {
+            text: 'TCs require approval before they can be issued. Pending TCs can be approved or rejected by authorized personnel. Approved TCs can be printed and shared with buyers.',
+            suggestions
+        };
+    } else if (message.includes('valid')) {
+        return {
+            text: 'TCs typically have a validity period (usually 30 days from issue date). Expiring TCs are highlighted with a warning icon. Contact the buyer to renew if needed.',
+            suggestions
+        };
+    }
+
+    return {
+        text: 'Transfer Certificates document the transfer of goods to buyers. I can help with creation, approval, printing, and tracking. What would you like to know?',
+        suggestions
+    };
+}
+
 // Initialize suggested questions based on page
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     const currentPage = window.location.pathname.split('/').pop();
     const suggestionsContainer = document.getElementById('aiSuggestedQuestions');
-    
+
     if (!suggestionsContainer) return;
-    
+
     let questions = [];
-    
+
     if (currentPage.includes('dashboard')) {
         questions = ['Show summary', 'Today\'s stats', 'How to track?', 'Explain widgets'];
     } else if (currentPage.includes('orders')) {
@@ -623,8 +662,8 @@ document.addEventListener('DOMContentLoaded', function() {
     } else {
         questions = ['How to navigate?', 'What modules?', 'Get help', 'Contact support'];
     }
-    
-    suggestionsContainer.innerHTML = questions.map(q => 
+
+    suggestionsContainer.innerHTML = questions.map(q =>
         `<button onclick="useSuggestedQuestion('${escapeHTML(q)}')" class="text-xs bg-indigo-50 text-indigo-700 px-2 py-1 rounded hover:bg-indigo-100 transition-colors">${escapeHTML(q)}</button>`
     ).join('');
 });

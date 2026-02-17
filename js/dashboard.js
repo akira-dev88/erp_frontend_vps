@@ -47,7 +47,7 @@ function animateNumber(elementId, finalValue) {
         const elapsed = currentTime - startTime;
         const progress = Math.min(elapsed / duration, 1);
         const currentValue = Math.floor(startValue + (finalValue - startValue) * progress);
-        
+
         element.textContent = currentValue.toLocaleString();
 
         if (progress < 1) {
@@ -61,7 +61,7 @@ function animateNumber(elementId, finalValue) {
 // Update order progress chart
 function updateOrderProgressChart(data) {
     const ctx = document.getElementById('orderProgressChart').getContext('2d');
-    
+
     if (orderProgressChart) {
         orderProgressChart.destroy();
     }
@@ -114,7 +114,7 @@ function updateOrderProgressChart(data) {
                         }
                     },
                     ticks: {
-                        callback: function(value) {
+                        callback: function (value) {
                             return value + '%';
                         }
                     }
@@ -129,10 +129,11 @@ function updateOrderProgressChart(data) {
     });
 }
 
-// Update stage distribution chart
+// Update stage distribution chart (with custom left-aligned scrollable legend)
 function updateStageDistributionChart(data) {
-    const ctx = document.getElementById('stageDistributionChart').getContext('2d');
-    
+    const canvas = document.getElementById('stageDistributionChart');
+    const ctx = canvas.getContext('2d');
+
     if (stageChart) {
         stageChart.destroy();
     }
@@ -140,16 +141,23 @@ function updateStageDistributionChart(data) {
     const stages = data.map(item => item.stage_name);
     const bundleCounts = data.map(item => item.bundle_count || 0);
 
+    // Keep your palette, but extend it so all stages get a color
+    const palette = [
+        '#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
+        '#ec4899', '#14b8a6', '#f97316', '#6b7280', '#1e40af',
+        '#22c55e', '#0ea5e9', '#a855f7', '#f43f5e', '#84cc16',
+        '#06b6d4', '#fb7185', '#334155', '#eab308'
+    ];
+
+    const backgroundColors = stages.map((_, i) => palette[i % palette.length]);
+
     stageChart = new Chart(ctx, {
         type: 'doughnut',
         data: {
             labels: stages,
             datasets: [{
                 data: bundleCounts,
-                backgroundColor: [
-                    '#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
-                    '#ec4899', '#14b8a6', '#f97316', '#6b7280', '#1e40af'
-                ],
+                backgroundColor: backgroundColors,
                 borderWidth: 0
             }]
         },
@@ -157,27 +165,20 @@ function updateStageDistributionChart(data) {
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
-                legend: {
-                    position: 'bottom',
-                    labels: {
-                        boxWidth: 12,
-                        padding: 15,
-                        color: '#334155',
-                        font: {
-                            size: 12
-                        }
-                    }
-                },
+                // ✅ turn off Chart.js legend because we're rendering our own HTML legend
+                legend: { display: false },
+
+                // ✅ your tooltip config preserved (with safe total=0 handling)
                 tooltip: {
                     backgroundColor: '#1e293b',
                     titleColor: '#f8fafc',
                     bodyColor: '#cbd5e1',
                     callbacks: {
-                        label: function(context) {
+                        label: function (context) {
                             const label = context.label || '';
                             const value = context.raw || 0;
                             const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                            const percentage = Math.round((value / total) * 100);
+                            const percentage = total ? Math.round((value / total) * 100) : 0;
                             return `${label}: ${value} bundles (${percentage}%)`;
                         }
                     }
@@ -186,12 +187,58 @@ function updateStageDistributionChart(data) {
             cutout: '65%'
         }
     });
+
+    // ✅ build left-aligned legend list
+    renderStageLegend(stageChart);
 }
+
+// Custom HTML legend renderer (left aligned / vertical / scrollable)
+function renderStageLegend(chart) {
+    const legendEl = document.getElementById('stageLegend');
+    if (!legendEl) return;
+
+    const labels = chart.data.labels;
+    const dataset = chart.data.datasets[0];
+
+    legendEl.innerHTML = labels.map((label, i) => {
+        const hidden = chart.getDataVisibility ? !chart.getDataVisibility(i) : false;
+
+        return `
+            <div class="stage-legend-item" data-index="${i}" style="opacity:${hidden ? 0.4 : 1}">
+                <span class="stage-legend-color" style="background:${dataset.backgroundColor[i]}"></span>
+                <span>${label}</span>
+            </div>
+        `;
+    }).join('');
+
+    // ✅ Attach click handlers (toggle visibility)
+    legendEl.querySelectorAll('.stage-legend-item').forEach(item => {
+        item.addEventListener('click', () => {
+            const index = Number(item.dataset.index);
+
+            // Chart.js v3/v4 way
+            if (chart.toggleDataVisibility) {
+                chart.toggleDataVisibility(index);
+                chart.update();
+                const isVisible = chart.getDataVisibility(index);
+                item.style.opacity = isVisible ? '1' : '0.4';
+                return;
+            }
+
+            // Fallback (older Chart.js)
+            const meta = chart.getDatasetMeta(0);
+            meta.data[index].hidden = !meta.data[index].hidden;
+            chart.update();
+            item.style.opacity = meta.data[index].hidden ? '0.4' : '1';
+        });
+    });
+}
+
 
 // Update defect chart
 function updateDefectChart(data) {
     const ctx = document.getElementById('defectChart').getContext('2d');
-    
+
     if (defectChart) {
         defectChart.destroy();
     }
@@ -290,7 +337,7 @@ function updateDefectChart(data) {
 // Update recent orders table
 function updateRecentOrdersTable(orders) {
     const tbody = document.getElementById('recentOrdersBody');
-    
+
     if (!orders || orders.length === 0) {
         tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-sm text-slate-500">No orders found</td></tr>';
         return;
@@ -323,7 +370,7 @@ function updateRecentOrdersTable(orders) {
 // Update bundles table
 function updateBundlesTable(stages) {
     const tbody = document.getElementById('bundlesBody');
-    
+
     if (!stages || stages.length === 0) {
         tbody.innerHTML = '<tr><td colspan="4" class="py-8 text-center text-sm text-slate-500">No active bundles</td></tr>';
         return;
@@ -416,9 +463,9 @@ function showError(message) {
             <span class="text-sm font-medium">${message}</span>
         </div>
     `;
-    
+
     document.body.appendChild(errorDiv);
-    
+
     setTimeout(() => {
         errorDiv.remove();
     }, 5000);
