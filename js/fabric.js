@@ -1,5 +1,10 @@
 // frontend/js/fabric.js
 let currentTab = 'inward';
+let originalData = {
+    inward: [],
+    catalog: [],
+    suppliers: []
+};
 
 // Initialize fabric page
 async function initFabricPage() {
@@ -61,6 +66,12 @@ function switchTab(tab) {
             content.classList.add('hidden');
         }
     });
+    
+    // Clear search input when switching tabs
+    const searchInput = document.querySelector(`input[data-tab="${tab}"]`);
+    if (searchInput) {
+        searchInput.value = '';
+    }
 }
 
 // Load fabric stats
@@ -79,6 +90,8 @@ async function loadFabricStats() {
 // Animate number counting
 function animateNumber(elementId, finalValue) {
     const element = document.getElementById(elementId);
+    if (!element) return;
+    
     const startValue = parseInt(element.textContent) || 0;
     const duration = 1000;
     const startTime = performance.now();
@@ -102,7 +115,7 @@ function animateNumber(elementId, finalValue) {
 async function loadFabricInward() {
     try {
         // Sample data - in production, fetch from API
-        const inwardData = [
+        originalData.inward = [
             {
                 grn_number: 'GRN-20240216001',
                 supplier_name: 'Arvind Mills',
@@ -138,76 +151,34 @@ async function loadFabricInward() {
                 quantity_mtrs: 450,
                 status: 'RELAXING',
                 received_date: new Date(Date.now() - 172800000).toISOString()
+            },
+            {
+                grn_number: 'GRN-20240213004',
+                supplier_name: 'Arvind Mills',
+                invoice_no: 'INV-004',
+                roll_id: 'R-004',
+                fabric_name: 'Cotton Canvas',
+                shade_name: 'White',
+                gsm: 200,
+                quantity_mtrs: 600,
+                status: 'RELAXED',
+                received_date: new Date(Date.now() - 259200000).toISOString()
+            },
+            {
+                grn_number: 'GRN-20240212005',
+                supplier_name: 'Raymond',
+                invoice_no: 'INV-005',
+                roll_id: 'R-005',
+                fabric_name: 'Wool Blend',
+                shade_name: 'Charcoal',
+                gsm: 280,
+                quantity_mtrs: 350,
+                status: 'REJECTED',
+                received_date: new Date(Date.now() - 345600000).toISOString()
             }
         ];
         
-        const tbody = document.getElementById('inwardBody');
-        const countSpan = document.getElementById('inwardCount');
-        
-        countSpan.textContent = `${inwardData.length} entries`;
-        
-        tbody.innerHTML = inwardData.map(item => `
-            <tr class="hover:bg-slate-50 transition-colors group">
-                <td class="px-6 py-4">
-                    <span class="text-sm font-medium text-slate-900">${item.grn_number}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${item.supplier_name}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${item.invoice_no}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${item.roll_id}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${item.fabric_name}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${item.shade_name}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm font-medium text-slate-900">${item.gsm}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${item.quantity_mtrs}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusBadgeClass(item.status)}">
-                        ${item.status.replace('_', ' ')}
-                    </span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${formatDate(item.received_date)}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <div class="flex items-center space-x-2">
-                        ${item.status === 'PENDING_INSPECTION' ? 
-                            `<button onclick="openInspectionModal('${item.grn_number}')" class="inline-flex items-center px-2 py-1 bg-indigo-100 text-indigo-700 text-xs font-medium rounded hover:bg-indigo-200 transition-colors">
-                                <svg class="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                </svg>
-                                Inspect
-                            </button>` : 
-                            item.status === 'INSPECTED' ?
-                            `<button onclick="openRelaxationModal('${item.grn_number}')" class="inline-flex items-center px-2 py-1 bg-blue-100 text-blue-700 text-xs font-medium rounded hover:bg-blue-200 transition-colors">
-                                <svg class="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                                Relax
-                            </button>` :
-                            `<button onclick="viewFabricDetails('${item.grn_number}')" class="p-1 text-slate-400 hover:text-indigo-600 transition-colors" title="View Details">
-                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                </svg>
-                            </button>`
-                        }
-                    </div>
-                </td>
-            </tr>
-        `).join('');
+        renderInwardTable(originalData.inward);
         
     } catch (error) {
         console.error('Error loading fabric inward:', error);
@@ -215,10 +186,92 @@ async function loadFabricInward() {
     }
 }
 
+// Render inward table
+function renderInwardTable(data) {
+    const tbody = document.getElementById('inwardBody');
+    const countSpan = document.getElementById('inwardCount');
+    
+    countSpan.textContent = `${data.length} entries`;
+    
+    if (data.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="11" class="px-6 py-8 text-center text-sm text-slate-500">
+                    No matching records found
+                </td>
+            </tr>
+        `;
+        return;
+    }
+    
+    tbody.innerHTML = data.map(item => `
+        <tr class="hover:bg-slate-50 transition-colors group">
+            <td class="px-6 py-4">
+                <span class="text-sm font-medium text-slate-900">${item.grn_number}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${item.supplier_name}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${item.invoice_no}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${item.roll_id}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${item.fabric_name}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${item.shade_name}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm font-medium text-slate-900">${item.gsm}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${item.quantity_mtrs}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusBadgeClass(item.status)}">
+                    ${item.status.replace('_', ' ')}
+                </span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${formatDate(item.received_date)}</span>
+            </td>
+            <td class="px-6 py-4">
+                <div class="flex items-center space-x-2">
+                    ${item.status === 'PENDING_INSPECTION' ? 
+                        `<button onclick="openInspectionModal('${item.grn_number}')" class="inline-flex items-center px-2 py-1 bg-indigo-100 text-indigo-700 text-xs font-medium rounded hover:bg-indigo-200 transition-colors">
+                            <svg class="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                            Inspect
+                        </button>` : 
+                        item.status === 'INSPECTED' ?
+                        `<button onclick="openRelaxationModal('${item.grn_number}')" class="inline-flex items-center px-2 py-1 bg-blue-100 text-blue-700 text-xs font-medium rounded hover:bg-blue-200 transition-colors">
+                            <svg class="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            Relax
+                        </button>` :
+                        `<button onclick="viewFabricDetails('${item.grn_number}')" class="p-1 text-slate-400 hover:text-indigo-600 transition-colors" title="View Details">
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                        </button>`
+                    }
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
 // Load fabric catalog
 async function loadFabricCatalog() {
     try {
-        const catalogData = [
+        originalData.catalog = [
             {
                 fabric_code: 'CTN-001',
                 fabric_name: 'Cotton Canvas',
@@ -251,56 +304,95 @@ async function loadFabricCatalog() {
                 width_max: 56,
                 shrinkage: 4.0,
                 status: 'ACTIVE'
+            },
+            {
+                fabric_code: 'WOL-001',
+                fabric_name: 'Wool Blend',
+                composition: '80% Wool, 20% Polyester',
+                gsm_min: 250,
+                gsm_max: 350,
+                width_min: 58,
+                width_max: 62,
+                shrinkage: 2.0,
+                status: 'ACTIVE'
+            },
+            {
+                fabric_code: 'DEN-001',
+                fabric_name: 'Denim',
+                composition: '100% Cotton',
+                gsm_min: 300,
+                gsm_max: 450,
+                width_min: 56,
+                width_max: 64,
+                shrinkage: 5.0,
+                status: 'ACTIVE'
             }
         ];
         
-        const tbody = document.getElementById('catalogBody');
-        tbody.innerHTML = catalogData.map(item => `
-            <tr class="hover:bg-slate-50 transition-colors group">
-                <td class="px-6 py-4">
-                    <span class="text-sm font-medium text-slate-900">${item.fabric_code}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${item.fabric_name}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${item.composition}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${item.gsm_min}-${item.gsm_max}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${item.width_min}-${item.width_max}"</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${item.shrinkage}%</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
-                        ${item.status}
-                    </span>
-                </td>
-                <td class="px-6 py-4">
-                    <div class="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button onclick="editFabric('${item.fabric_code}')" class="p-1 text-slate-400 hover:text-indigo-600 transition-colors" title="Edit">
-                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                            </svg>
-                        </button>
-                    </div>
-                </td>
-            </tr>
-        `).join('');
+        renderCatalogTable(originalData.catalog);
         
     } catch (error) {
         console.error('Error loading fabric catalog:', error);
     }
 }
 
+// Render catalog table
+function renderCatalogTable(data) {
+    const tbody = document.getElementById('catalogBody');
+    
+    if (data.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="8" class="px-6 py-8 text-center text-sm text-slate-500">
+                    No matching records found
+                </td>
+            </tr>
+        `;
+        return;
+    }
+    
+    tbody.innerHTML = data.map(item => `
+        <tr class="hover:bg-slate-50 transition-colors group">
+            <td class="px-6 py-4">
+                <span class="text-sm font-medium text-slate-900">${item.fabric_code}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${item.fabric_name}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${item.composition}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${item.gsm_min}-${item.gsm_max}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${item.width_min}-${item.width_max}"</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${item.shrinkage}%</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                    ${item.status}
+                </span>
+            </td>
+            <td class="px-6 py-4">
+                <div class="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button onclick="editFabric('${item.fabric_code}')" class="p-1 text-slate-400 hover:text-indigo-600 transition-colors" title="Edit">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
 // Load suppliers
 async function loadSuppliers() {
     try {
-        const suppliersData = [
+        originalData.suppliers = [
             {
                 supplier_code: 'ARV-001',
                 supplier_name: 'Arvind Mills',
@@ -327,55 +419,93 @@ async function loadSuppliers() {
                 phone: '+91 9876543212',
                 gst_number: '27AAACA1234A1Z7',
                 status: 'ACTIVE'
+            },
+            {
+                supplier_code: 'SIL-001',
+                supplier_name: 'SIL Textiles',
+                contact_person: 'Suresh Iyer',
+                email: 'suresh@siltextiles.com',
+                phone: '+91 9876543213',
+                gst_number: '27AAACA1234A1Z8',
+                status: 'ACTIVE'
+            },
+            {
+                supplier_code: 'BOM-001',
+                supplier_name: 'Bombay Dyeing',
+                contact_person: 'Meera Nair',
+                email: 'meera@bombaydyeing.com',
+                phone: '+91 9876543214',
+                gst_number: '27AAACA1234A1Z9',
+                status: 'INACTIVE'
             }
         ];
         
-        const tbody = document.getElementById('suppliersBody');
-        tbody.innerHTML = suppliersData.map(item => `
-            <tr class="hover:bg-slate-50 transition-colors group">
-                <td class="px-6 py-4">
-                    <span class="text-sm font-medium text-slate-900">${item.supplier_code}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${item.supplier_name}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${item.contact_person}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <a href="mailto:${item.email}" class="text-sm text-indigo-600 hover:text-indigo-700">${item.email}</a>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${item.phone}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${item.gst_number}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
-                        ${item.status}
-                    </span>
-                </td>
-                <td class="px-6 py-4">
-                    <div class="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button onclick="editSupplier('${item.supplier_code}')" class="p-1 text-slate-400 hover:text-indigo-600 transition-colors" title="Edit">
-                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                            </svg>
-                        </button>
-                    </div>
-                </td>
-            </tr>
-        `).join('');
+        renderSuppliersTable(originalData.suppliers);
         
         // Populate supplier dropdown in modal
         const supplierSelect = document.getElementById('supplierId');
         supplierSelect.innerHTML = '<option value="">Select Supplier</option>' + 
-            suppliersData.map(s => `<option value="${s.supplier_code}">${s.supplier_name}</option>`).join('');
+            originalData.suppliers
+                .filter(s => s.status === 'ACTIVE')
+                .map(s => `<option value="${s.supplier_code}">${s.supplier_name}</option>`)
+                .join('');
             
     } catch (error) {
         console.error('Error loading suppliers:', error);
     }
+}
+
+// Render suppliers table
+function renderSuppliersTable(data) {
+    const tbody = document.getElementById('suppliersBody');
+    
+    if (data.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="8" class="px-6 py-8 text-center text-sm text-slate-500">
+                    No matching records found
+                </td>
+            </tr>
+        `;
+        return;
+    }
+    
+    tbody.innerHTML = data.map(item => `
+        <tr class="hover:bg-slate-50 transition-colors group">
+            <td class="px-6 py-4">
+                <span class="text-sm font-medium text-slate-900">${item.supplier_code}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${item.supplier_name}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${item.contact_person}</span>
+            </td>
+            <td class="px-6 py-4">
+                <a href="mailto:${item.email}" class="text-sm text-indigo-600 hover:text-indigo-700">${item.email}</a>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${item.phone}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${item.gst_number}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${item.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-800'}">
+                    ${item.status}
+                </span>
+            </td>
+            <td class="px-6 py-4">
+                <div class="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button onclick="editSupplier('${item.supplier_code}')" class="p-1 text-slate-400 hover:text-indigo-600 transition-colors" title="Edit">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
 }
 
 // Load fabrics for dropdown
@@ -384,7 +514,9 @@ function loadFabrics() {
     fabricSelect.innerHTML = '<option value="">Select Fabric</option>' + 
         '<option value="1">Cotton Canvas</option>' +
         '<option value="2">Polyester</option>' +
-        '<option value="3">Linen Blend</option>';
+        '<option value="3">Linen Blend</option>' +
+        '<option value="4">Wool Blend</option>' +
+        '<option value="5">Denim</option>';
 }
 
 // Load shades for dropdown
@@ -394,7 +526,8 @@ function loadShades() {
         '<option value="BLK-01">Jet Black</option>' +
         '<option value="WHT-01">Pure White</option>' +
         '<option value="NVY-01">Navy Blue</option>' +
-        '<option value="BGE-01">Beige</option>';
+        '<option value="BGE-01">Beige</option>' +
+        '<option value="CHR-01">Charcoal</option>';
 }
 
 // Load PO references
@@ -411,6 +544,166 @@ async function loadPOReferences() {
         console.error('Error loading PO references:', error);
     }
 }
+
+// ============= SEARCH FUNCTIONALITY =============
+
+// Setup search and filters
+function setupSearchAndFilters() {
+    const tabs = ['inward', 'catalog', 'suppliers'];
+    
+    tabs.forEach(tab => {
+        // Find the header container for each tab
+        const tabContent = document.getElementById(`${tab}Tab`);
+        if (!tabContent) return;
+        
+        const headerDiv = tabContent.querySelector('.bg-white .flex.items-center.justify-between');
+        if (!headerDiv) return;
+        
+        // Create search container
+        const searchContainer = document.createElement('div');
+        searchContainer.className = 'flex items-center space-x-2';
+        
+        // Create search input
+        const searchInput = document.createElement('input');
+        searchInput.type = 'text';
+        searchInput.placeholder = `Search ${tab}...`;
+        searchInput.className = 'px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-64';
+        searchInput.setAttribute('data-tab', tab);
+        
+        // Create clear button (initially hidden)
+        const clearButton = document.createElement('button');
+        clearButton.className = 'p-2 text-slate-400 hover:text-slate-600 hidden';
+        clearButton.innerHTML = `
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        `;
+        clearButton.onclick = () => {
+            searchInput.value = '';
+            clearButton.classList.add('hidden');
+            filterTable(tab, '');
+        };
+        
+        // Add event listener for search
+        searchInput.addEventListener('input', (e) => {
+            const value = e.target.value;
+            filterTable(tab, value);
+            
+            // Show/hide clear button
+            if (value.length > 0) {
+                clearButton.classList.remove('hidden');
+            } else {
+                clearButton.classList.add('hidden');
+            }
+        });
+        
+        // Add debounce for better performance
+        let debounceTimer;
+        searchInput.addEventListener('input', (e) => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                filterTable(tab, e.target.value);
+            }, 300);
+        });
+        
+        searchContainer.appendChild(searchInput);
+        searchContainer.appendChild(clearButton);
+        
+        // Add search container to header
+        headerDiv.appendChild(searchContainer);
+    });
+    
+    // Add search stats display
+    addSearchStats();
+}
+
+// Add search stats display
+function addSearchStats() {
+    const tabs = ['inward', 'catalog', 'suppliers'];
+    
+    tabs.forEach(tab => {
+        const tabContent = document.getElementById(`${tab}Tab`);
+        if (!tabContent) return;
+        
+        const countSpan = document.getElementById(tab === 'inward' ? 'inwardCount' : 
+                                                tab === 'catalog' ? null : null);
+        
+        // Create stats container if needed
+        if (tab === 'catalog' || tab === 'suppliers') {
+            const headerDiv = tabContent.querySelector('.bg-white .flex.items-center.justify-between');
+            if (headerDiv) {
+                const statsSpan = document.createElement('span');
+                statsSpan.id = `${tab}Count`;
+                statsSpan.className = 'text-sm text-slate-600';
+                statsSpan.textContent = `${originalData[tab]?.length || 0} records`;
+                
+                // Check if already exists
+                if (!document.getElementById(`${tab}Count`)) {
+                    headerDiv.querySelector('h2').nextSibling?.remove();
+                    headerDiv.querySelector('h2').insertAdjacentElement('afterend', statsSpan);
+                }
+            }
+        }
+    });
+}
+
+// Filter table based on search term
+function filterTable(tab, searchTerm) {
+    const term = searchTerm.toLowerCase().trim();
+    
+    if (!originalData[tab]) return;
+    
+    if (term === '') {
+        // Show all records
+        switch(tab) {
+            case 'inward':
+                renderInwardTable(originalData.inward);
+                break;
+            case 'catalog':
+                renderCatalogTable(originalData.catalog);
+                break;
+            case 'suppliers':
+                renderSuppliersTable(originalData.suppliers);
+                break;
+        }
+        return;
+    }
+    
+    // Filter records based on search term
+    const filteredData = originalData[tab].filter(item => {
+        const searchableText = getSearchableText(item, tab).toLowerCase();
+        return searchableText.includes(term);
+    });
+    
+    // Render filtered data
+    switch(tab) {
+        case 'inward':
+            renderInwardTable(filteredData);
+            break;
+        case 'catalog':
+            renderCatalogTable(filteredData);
+            break;
+        case 'suppliers':
+            renderSuppliersTable(filteredData);
+            break;
+    }
+}
+
+// Get searchable text from item based on tab
+function getSearchableText(item, tab) {
+    switch(tab) {
+        case 'inward':
+            return `${item.grn_number} ${item.supplier_name} ${item.invoice_no} ${item.roll_id} ${item.fabric_name} ${item.shade_name} ${item.status}`;
+        case 'catalog':
+            return `${item.fabric_code} ${item.fabric_name} ${item.composition} ${item.status}`;
+        case 'suppliers':
+            return `${item.supplier_code} ${item.supplier_name} ${item.contact_person} ${item.email} ${item.phone} ${item.gst_number} ${item.status}`;
+        default:
+            return '';
+    }
+}
+
+// ============= MODAL FUNCTIONS =============
 
 // Open fabric inward modal
 function openFabricInwardModal() {
@@ -473,9 +766,25 @@ async function submitFabricInward() {
         
         // In production: await API.createFabricInward(formData);
         
+        // Add to original data
+        const newEntry = {
+            grn_number: `GRN-${new Date().toISOString().slice(0,10).replace(/-/g,'')}${String(originalData.inward.length + 1).padStart(3,'0')}`,
+            supplier_name: document.getElementById('supplierId').selectedOptions[0].text,
+            invoice_no: formData.invoice_no,
+            roll_id: formData.roll_id,
+            fabric_name: document.getElementById('fabricCode').selectedOptions[0].text,
+            shade_name: document.getElementById('shadeCode').selectedOptions[0].text,
+            gsm: formData.gsm,
+            quantity_mtrs: formData.quantity_mtrs,
+            status: 'PENDING_INSPECTION',
+            received_date: new Date().toISOString()
+        };
+        
+        originalData.inward.unshift(newEntry);
+        renderInwardTable(originalData.inward);
+        
         showSuccess('Fabric inward entry created successfully!');
         closeFabricInwardModal();
-        loadFabricInward();
         loadFabricStats();
         
     } catch (error) {
@@ -490,6 +799,13 @@ function openInspectionModal(grnNumber) {
     const modalContent = document.getElementById('fabricInspectionModalContent');
     
     document.getElementById('inspectionFabricInwardId').value = grnNumber;
+    
+    // Find the entry to set default accepted quantity
+    const entry = originalData.inward.find(item => item.grn_number === grnNumber);
+    if (entry) {
+        document.getElementById('acceptedQty').value = entry.quantity_mtrs;
+        document.getElementById('rejectedQty').value = 0;
+    }
     
     modal.classList.remove('hidden');
     setTimeout(() => {
@@ -518,6 +834,7 @@ async function submitFabricInspection() {
         const defectPoints = parseInt(document.getElementById('defectPoints').value);
         const acceptedQty = parseFloat(document.getElementById('acceptedQty').value);
         const rejectedQty = parseFloat(document.getElementById('rejectedQty').value);
+        const grnNumber = document.getElementById('inspectionFabricInwardId').value;
         
         if (defectPoints < 0) {
             showError('Defect points cannot be negative');
@@ -530,19 +847,29 @@ async function submitFabricInspection() {
         }
         
         let grade = 'A';
+        let status = '';
+        
         if (defectPoints > 24) {
-            grade = 'REJECT';
+            grade = 'C';
+            status = 'REJECTED';
         } else if (defectPoints > 16) {
             grade = 'B';
-        } else if (defectPoints > 8) {
+            status = 'INSPECTED';
+        } else {
             grade = 'A';
+            status = 'INSPECTED';
+        }
+        
+        // Update the entry status
+        const entry = originalData.inward.find(item => item.grn_number === grnNumber);
+        if (entry) {
+            entry.status = status;
+            renderInwardTable(originalData.inward);
         }
         
         const result = defectPoints <= 24 ? 'PASSED' : 'FAILED';
-        
         showSuccess(`Inspection completed: ${result} (Grade: ${grade})`);
         closeFabricInspectionModal();
-        loadFabricInward();
         loadFabricStats();
         
     } catch (error) {
@@ -561,6 +888,7 @@ function openRelaxationModal(grnNumber) {
     
     document.getElementById('startTime').value = now.toISOString().slice(0, 16);
     document.getElementById('endTime').value = endTime.toISOString().slice(0, 16);
+    document.getElementById('relaxationInspectionId').value = grnNumber;
     
     modal.classList.remove('hidden');
     setTimeout(() => {
@@ -585,49 +913,18 @@ function closeRelaxationModal() {
 
 // Start relaxation
 async function startRelaxation() {
+    const grnNumber = document.getElementById('relaxationInspectionId').value;
+    
+    // Update the entry status
+    const entry = originalData.inward.find(item => item.grn_number === grnNumber);
+    if (entry) {
+        entry.status = 'RELAXING';
+        renderInwardTable(originalData.inward);
+    }
+    
     showSuccess('Fabric relaxation started. It will be ready for cutting in 24 hours.');
     closeRelaxationModal();
-    loadFabricInward();
     loadFabricStats();
-}
-
-// Setup search and filters
-function setupSearchAndFilters() {
-    const tabs = ['inward', 'catalog', 'suppliers'];
-    
-    tabs.forEach(tab => {
-        const container = document.querySelector(`#${tab}Tab .bg-white .flex.items-center.justify-between`);
-        if (container) {
-            const searchInput = document.createElement('input');
-            searchInput.type = 'text';
-            searchInput.placeholder = `Search ${tab}...`;
-            searchInput.className = 'px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500';
-            searchInput.setAttribute('data-tab', tab);
-            
-            searchInput.addEventListener('input', (e) => {
-                filterTable(tab, e.target.value);
-            });
-            
-            container.appendChild(searchInput);
-        }
-    });
-}
-
-// Filter table
-function filterTable(tab, searchTerm) {
-    const tbody = document.getElementById(tab === 'inward' ? 'inwardBody' : 
-                                        tab === 'catalog' ? 'catalogBody' : 'suppliersBody');
-    const rows = tbody.querySelectorAll('tr');
-    const term = searchTerm.toLowerCase();
-    
-    rows.forEach(row => {
-        const text = row.textContent.toLowerCase();
-        if (text.includes(term) || term === '') {
-            row.style.display = '';
-        } else {
-            row.style.display = 'none';
-        }
-    });
 }
 
 // Helper functions

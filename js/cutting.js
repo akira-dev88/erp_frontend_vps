@@ -1,5 +1,11 @@
 // frontend/js/cutting.js
 let currentTab = 'markers';
+let originalData = {
+    markers: [],
+    spreading: [],
+    cutting: [],
+    inspection: []
+};
 
 // Initialize cutting page
 async function initCuttingPage() {
@@ -61,6 +67,12 @@ function switchTab(tab) {
             content.classList.add('hidden');
         }
     });
+    
+    // Clear search input when switching tabs
+    const searchInput = document.querySelector(`input[data-tab="${tab}"]`);
+    if (searchInput) {
+        searchInput.value = '';
+    }
 }
 
 // Load cutting stats
@@ -79,6 +91,8 @@ async function loadCuttingStats() {
 // Animate number counting
 function animateNumber(elementId, finalValue) {
     const element = document.getElementById(elementId);
+    if (!element) return;
+    
     const startValue = parseInt(element.textContent) || 0;
     const duration = 1000;
     const startTime = performance.now();
@@ -101,7 +115,7 @@ function animateNumber(elementId, finalValue) {
 // Load markers
 async function loadMarkers() {
     try {
-        const markersData = [
+        originalData.markers = [
             {
                 marker_id: 'MKR-001',
                 po_number: 'PO-2024-001',
@@ -131,77 +145,113 @@ async function loadMarkers() {
                 table_length: 15,
                 status: 'PENDING',
                 created_at: new Date().toISOString()
+            },
+            {
+                marker_id: 'MKR-004',
+                po_number: 'PO-2024-004',
+                style_code: 'PL-POL-01',
+                efficiency: 91.2,
+                ply_height: 120,
+                table_length: 22,
+                status: 'APPROVED',
+                created_at: new Date().toISOString()
+            },
+            {
+                marker_id: 'MKR-005',
+                po_number: 'PO-2024-005',
+                style_code: 'TR-TRK-01',
+                efficiency: 88.7,
+                ply_height: 90,
+                table_length: 19,
+                status: 'APPROVED',
+                created_at: new Date().toISOString()
             }
         ];
         
-        const tbody = document.getElementById('markersBody');
-        const countSpan = document.getElementById('markersCount');
-        
-        countSpan.textContent = `${markersData.length} markers`;
-        
-        tbody.innerHTML = markersData.map(marker => `
-            <tr class="hover:bg-slate-50 transition-colors group">
-                <td class="px-6 py-4">
-                    <span class="text-sm font-medium text-slate-900">${marker.marker_id}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${marker.po_number}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${marker.style_code}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm font-medium ${marker.efficiency < 82 ? 'text-red-600' : 'text-emerald-600'}">
-                        ${marker.efficiency}%
-                        ${marker.efficiency < 82 ? 
-                            '<span class="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">Below 82%</span>' : 
-                            ''}
-                    </span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${marker.ply_height}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${marker.table_length}m</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${marker.status === 'APPROVED' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-                        ${marker.status}
-                    </span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${formatDate(marker.created_at)}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <div class="flex items-center space-x-2">
-                        ${marker.status === 'PENDING' ? 
-                            `<button onclick="approveMarker('${marker.marker_id}')" class="inline-flex items-center px-2 py-1 bg-emerald-100 text-emerald-700 text-xs font-medium rounded hover:bg-emerald-200 transition-colors">
-                                <svg class="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                                </svg>
-                                Approve
-                            </button>` : 
-                            `<button onclick="viewMarker('${marker.marker_id}')" class="p-1 text-slate-400 hover:text-indigo-600 transition-colors" title="View">
-                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                </svg>
-                            </button>`
-                        }
-                    </div>
-                </td>
-            </tr>
-        `).join();
+        renderMarkersTable(originalData.markers);
         
     } catch (error) {
         console.error('Error loading markers:', error);
     }
 }
 
+// Render markers table
+function renderMarkersTable(data) {
+    const tbody = document.getElementById('markersBody');
+    const countSpan = document.getElementById('markersCount');
+    
+    countSpan.textContent = `${data.length} markers`;
+    
+    if (data.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="9" class="px-6 py-8 text-center text-sm text-slate-500">
+                    No matching records found
+                </td>
+            </tr>
+        `;
+        return;
+    }
+    
+    tbody.innerHTML = data.map(marker => `
+        <tr class="hover:bg-slate-50 transition-colors group">
+            <td class="px-6 py-4">
+                <span class="text-sm font-medium text-slate-900">${marker.marker_id}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${marker.po_number}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${marker.style_code}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm font-medium ${marker.efficiency < 82 ? 'text-red-600' : 'text-emerald-600'}">
+                    ${marker.efficiency}%
+                    ${marker.efficiency < 82 ? 
+                        '<span class="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">Below 82%</span>' : 
+                        ''}
+                </span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${marker.ply_height}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${marker.table_length}m</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${marker.status === 'APPROVED' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                    ${marker.status}
+                </span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${formatDate(marker.created_at)}</span>
+            </td>
+            <td class="px-6 py-4">
+                <div class="flex items-center space-x-2">
+                    ${marker.status === 'PENDING' ? 
+                        `<button onclick="approveMarker('${marker.marker_id}')" class="inline-flex items-center px-2 py-1 bg-emerald-100 text-emerald-700 text-xs font-medium rounded hover:bg-emerald-200 transition-colors">
+                            <svg class="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                            </svg>
+                            Approve
+                        </button>` : 
+                        `<button onclick="viewMarker('${marker.marker_id}')" class="p-1 text-slate-400 hover:text-indigo-600 transition-colors" title="View">
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                        </button>`
+                    }
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
 // Load spreading records
 async function loadSpreading() {
     try {
-        const spreadingData = [
+        originalData.spreading = [
             {
                 spreading_id: 'SPR-001',
                 marker_id: 'MKR-001',
@@ -221,65 +271,101 @@ async function loadSpreading() {
                 length_consumed: 475,
                 operator_name: 'Suresh',
                 start_time: new Date().toISOString()
+            },
+            {
+                spreading_id: 'SPR-003',
+                marker_id: 'MKR-002',
+                table_no: 'TBL-01',
+                actual_plies: 80,
+                planned_plies: 80,
+                length_consumed: 400,
+                operator_name: 'Ramesh',
+                start_time: new Date().toISOString()
+            },
+            {
+                spreading_id: 'SPR-004',
+                marker_id: 'MKR-003',
+                table_no: 'TBL-03',
+                actual_plies: 60,
+                planned_plies: 60,
+                length_consumed: 300,
+                operator_name: 'Dinesh',
+                start_time: new Date().toISOString()
             }
         ];
         
-        const tbody = document.getElementById('spreadingBody');
-        const countSpan = document.getElementById('spreadingCount');
-        
-        countSpan.textContent = `${spreadingData.length} records`;
-        
-        tbody.innerHTML = spreadingData.map(spread => `
-            <tr class="hover:bg-slate-50 transition-colors group">
-                <td class="px-6 py-4">
-                    <span class="text-sm font-medium text-slate-900">${spread.spreading_id}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${spread.marker_id}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${spread.table_no}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm font-medium ${spread.actual_plies !== spread.planned_plies ? 'text-amber-600' : 'text-emerald-600'}">
-                        ${spread.actual_plies}
-                        ${spread.actual_plies !== spread.planned_plies ? ' ⚠️' : ''}
-                    </span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${spread.planned_plies}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${spread.length_consumed}m</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${spread.operator_name}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${formatDate(spread.start_time)}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <div class="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button onclick="viewSpreading('${spread.spreading_id}')" class="p-1 text-slate-400 hover:text-indigo-600 transition-colors" title="View">
-                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                            </svg>
-                        </button>
-                    </div>
-                </td>
-            </tr>
-        `).join();
+        renderSpreadingTable(originalData.spreading);
         
     } catch (error) {
         console.error('Error loading spreading:', error);
     }
 }
 
+// Render spreading table
+function renderSpreadingTable(data) {
+    const tbody = document.getElementById('spreadingBody');
+    const countSpan = document.getElementById('spreadingCount');
+    
+    countSpan.textContent = `${data.length} records`;
+    
+    if (data.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="9" class="px-6 py-8 text-center text-sm text-slate-500">
+                    No matching records found
+                </td>
+            </tr>
+        `;
+        return;
+    }
+    
+    tbody.innerHTML = data.map(spread => `
+        <tr class="hover:bg-slate-50 transition-colors group">
+            <td class="px-6 py-4">
+                <span class="text-sm font-medium text-slate-900">${spread.spreading_id}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${spread.marker_id}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${spread.table_no}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm font-medium ${spread.actual_plies !== spread.planned_plies ? 'text-amber-600' : 'text-emerald-600'}">
+                    ${spread.actual_plies}
+                    ${spread.actual_plies !== spread.planned_plies ? ' ⚠️' : ''}
+                </span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${spread.planned_plies}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${spread.length_consumed}m</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${spread.operator_name}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${formatDate(spread.start_time)}</span>
+            </td>
+            <td class="px-6 py-4">
+                <div class="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button onclick="viewSpreading('${spread.spreading_id}')" class="p-1 text-slate-400 hover:text-indigo-600 transition-colors" title="View">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
 // Load cutting records
 async function loadCutting() {
     try {
-        const cuttingData = [
+        originalData.cutting = [
             {
                 cutting_id: 'CUT-001',
                 bundle_id: 'BND-001',
@@ -299,66 +385,102 @@ async function loadCutting() {
                 machine_name: 'Cutting Machine 2',
                 operator_name: 'Dinesh',
                 cutting_time: new Date().toISOString()
+            },
+            {
+                cutting_id: 'CUT-003',
+                bundle_id: 'BND-003',
+                panel_count: 6,
+                marker_panel_count: 6,
+                reject_panels: 0,
+                machine_name: 'Cutting Machine 1',
+                operator_name: 'Ramesh',
+                cutting_time: new Date().toISOString()
+            },
+            {
+                cutting_id: 'CUT-004',
+                bundle_id: 'BND-004',
+                panel_count: 8,
+                marker_panel_count: 8,
+                reject_panels: 2,
+                machine_name: 'Cutting Machine 3',
+                operator_name: 'Mahesh',
+                cutting_time: new Date().toISOString()
             }
         ];
         
-        const tbody = document.getElementById('cuttingBody');
-        const countSpan = document.getElementById('cuttingCount');
-        
-        countSpan.textContent = `${cuttingData.length} records`;
-        
-        tbody.innerHTML = cuttingData.map(cut => `
-            <tr class="hover:bg-slate-50 transition-colors group">
-                <td class="px-6 py-4">
-                    <span class="text-sm font-medium text-slate-900">${cut.cutting_id}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${cut.bundle_id}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm font-medium ${cut.panel_count !== cut.marker_panel_count ? 'text-amber-600' : 'text-emerald-600'}">
-                        ${cut.panel_count}
-                    </span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${cut.marker_panel_count}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm ${cut.reject_panels > 0 ? 'text-red-600 font-medium' : 'text-slate-600'}">
-                        ${cut.reject_panels}
-                    </span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${cut.machine_name}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${cut.operator_name}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${formatDate(cut.cutting_time)}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <div class="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button onclick="viewCutting('${cut.cutting_id}')" class="p-1 text-slate-400 hover:text-indigo-600 transition-colors" title="View">
-                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                            </svg>
-                        </button>
-                    </div>
-                </td>
-            </tr>
-        `).join();
+        renderCuttingTable(originalData.cutting);
         
     } catch (error) {
         console.error('Error loading cutting:', error);
     }
 }
 
+// Render cutting table
+function renderCuttingTable(data) {
+    const tbody = document.getElementById('cuttingBody');
+    const countSpan = document.getElementById('cuttingCount');
+    
+    countSpan.textContent = `${data.length} records`;
+    
+    if (data.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="9" class="px-6 py-8 text-center text-sm text-slate-500">
+                    No matching records found
+                </td>
+            </tr>
+        `;
+        return;
+    }
+    
+    tbody.innerHTML = data.map(cut => `
+        <tr class="hover:bg-slate-50 transition-colors group">
+            <td class="px-6 py-4">
+                <span class="text-sm font-medium text-slate-900">${cut.cutting_id}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${cut.bundle_id}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm font-medium ${cut.panel_count !== cut.marker_panel_count ? 'text-amber-600' : 'text-emerald-600'}">
+                    ${cut.panel_count}
+                </span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${cut.marker_panel_count}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm ${cut.reject_panels > 0 ? 'text-red-600 font-medium' : 'text-slate-600'}">
+                    ${cut.reject_panels}
+                </span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${cut.machine_name}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${cut.operator_name}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${formatDate(cut.cutting_time)}</span>
+            </td>
+            <td class="px-6 py-4">
+                <div class="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button onclick="viewCutting('${cut.cutting_id}')" class="p-1 text-slate-400 hover:text-indigo-600 transition-colors" title="View">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
 // Load panel inspections
 async function loadPanelInspections() {
     try {
-        const inspectionData = [
+        originalData.inspection = [
             {
                 bundle_id: 'BND-001',
                 total_panels: 500,
@@ -378,15 +500,70 @@ async function loadPanelInspections() {
                 reject_qty: 2,
                 status: 'REWORK',
                 inspector_name: 'QC-002'
+            },
+            {
+                bundle_id: 'BND-003',
+                total_panels: 600,
+                defect_count: 4,
+                defect_percent: 0.67,
+                rework_qty: 2,
+                reject_qty: 2,
+                status: 'APPROVED',
+                inspector_name: 'QC-001'
+            },
+            {
+                bundle_id: 'BND-004',
+                total_panels: 350,
+                defect_count: 12,
+                defect_percent: 3.43,
+                rework_qty: 10,
+                reject_qty: 2,
+                status: 'REWORK',
+                inspector_name: 'QC-003'
+            },
+            {
+                bundle_id: 'BND-005',
+                total_panels: 450,
+                defect_count: 25,
+                defect_percent: 5.56,
+                rework_qty: 0,
+                reject_qty: 25,
+                status: 'REJECTED',
+                inspector_name: 'QC-002'
             }
         ];
         
-        const tbody = document.getElementById('inspectionBody');
-        const countSpan = document.getElementById('inspectionCount');
+        renderInspectionTable(originalData.inspection);
         
-        countSpan.textContent = `${inspectionData.length} inspections`;
+    } catch (error) {
+        console.error('Error loading inspections:', error);
+    }
+}
+
+// Render inspection table
+function renderInspectionTable(data) {
+    const tbody = document.getElementById('inspectionBody');
+    const countSpan = document.getElementById('inspectionCount');
+    
+    countSpan.textContent = `${data.length} inspections`;
+    
+    if (data.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="9" class="px-6 py-8 text-center text-sm text-slate-500">
+                    No matching records found
+                </td>
+            </tr>
+        `;
+        return;
+    }
+    
+    tbody.innerHTML = data.map(insp => {
+        const statusClass = insp.status === 'APPROVED' ? 'bg-emerald-100 text-emerald-800' :
+                           insp.status === 'REWORK' ? 'bg-amber-100 text-amber-800' :
+                           'bg-red-100 text-red-800';
         
-        tbody.innerHTML = inspectionData.map(insp => `
+        return `
             <tr class="hover:bg-slate-50 transition-colors group">
                 <td class="px-6 py-4">
                     <span class="text-sm font-medium text-slate-900">${insp.bundle_id}</span>
@@ -398,7 +575,7 @@ async function loadPanelInspections() {
                     <span class="text-sm text-slate-600">${insp.defect_count}</span>
                 </td>
                 <td class="px-6 py-4">
-                    <span class="text-sm font-medium ${insp.defect_percent >= 2 ? 'text-red-600' : 'text-emerald-600'}">
+                    <span class="text-sm font-medium ${insp.defect_percent >= 5 ? 'text-red-600' : insp.defect_percent >= 2 ? 'text-amber-600' : 'text-emerald-600'}">
                         ${insp.defect_percent}%
                     </span>
                 </td>
@@ -409,7 +586,7 @@ async function loadPanelInspections() {
                     <span class="text-sm text-slate-600">${insp.reject_qty}</span>
                 </td>
                 <td class="px-6 py-4">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${insp.status === 'APPROVED' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusClass}">
                         ${insp.status}
                     </span>
                 </td>
@@ -427,11 +604,8 @@ async function loadPanelInspections() {
                     </div>
                 </td>
             </tr>
-        `).join();
-        
-    } catch (error) {
-        console.error('Error loading inspections:', error);
-    }
+        `;
+    }).join('');
 }
 
 // Load PO options for marker modal
@@ -463,12 +637,142 @@ async function loadBundleOptions() {
         
         spreadingSelect.innerHTML = '<option value="">Select Spreading</option>' + 
             '<option value="1">SPR-001</option>' +
-            '<option value="2">SPR-002</option>';
+            '<option value="2">SPR-002</option>' +
+            '<option value="3">SPR-003</option>';
             
     } catch (error) {
         console.error('Error loading bundle options:', error);
     }
 }
+
+// ============= SEARCH FUNCTIONALITY =============
+
+// Setup search and filters
+function setupSearchAndFilters() {
+    const tabs = ['markers', 'spreading', 'cutting', 'inspection'];
+    
+    tabs.forEach(tab => {
+        const tabContent = document.getElementById(`${tab}Tab`);
+        if (!tabContent) return;
+        
+        const headerDiv = tabContent.querySelector('.bg-white .flex.items-center.justify-between');
+        if (!headerDiv) return;
+        
+        // Create search container
+        const searchContainer = document.createElement('div');
+        searchContainer.className = 'flex items-center space-x-2';
+        
+        // Create search input
+        const searchInput = document.createElement('input');
+        searchInput.type = 'text';
+        searchInput.placeholder = `Search ${tab}...`;
+        searchInput.className = 'px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-64';
+        searchInput.setAttribute('data-tab', tab);
+        
+        // Create clear button (initially hidden)
+        const clearButton = document.createElement('button');
+        clearButton.className = 'p-2 text-slate-400 hover:text-slate-600 hidden';
+        clearButton.innerHTML = `
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        `;
+        clearButton.onclick = () => {
+            searchInput.value = '';
+            clearButton.classList.add('hidden');
+            filterTable(tab, '');
+        };
+        
+        // Add event listener for search with debounce
+        let debounceTimer;
+        searchInput.addEventListener('input', (e) => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                const value = e.target.value;
+                filterTable(tab, value);
+                
+                // Show/hide clear button
+                if (value.length > 0) {
+                    clearButton.classList.remove('hidden');
+                } else {
+                    clearButton.classList.add('hidden');
+                }
+            }, 300);
+        });
+        
+        searchContainer.appendChild(searchInput);
+        searchContainer.appendChild(clearButton);
+        
+        // Add search container to header
+        headerDiv.appendChild(searchContainer);
+    });
+}
+
+// Filter table based on search term
+function filterTable(tab, searchTerm) {
+    const term = searchTerm.toLowerCase().trim();
+    
+    if (!originalData[tab]) return;
+    
+    if (term === '') {
+        // Show all records
+        switch(tab) {
+            case 'markers':
+                renderMarkersTable(originalData.markers);
+                break;
+            case 'spreading':
+                renderSpreadingTable(originalData.spreading);
+                break;
+            case 'cutting':
+                renderCuttingTable(originalData.cutting);
+                break;
+            case 'inspection':
+                renderInspectionTable(originalData.inspection);
+                break;
+        }
+        return;
+    }
+    
+    // Filter records based on search term
+    const filteredData = originalData[tab].filter(item => {
+        const searchableText = getSearchableText(item, tab).toLowerCase();
+        return searchableText.includes(term);
+    });
+    
+    // Render filtered data
+    switch(tab) {
+        case 'markers':
+            renderMarkersTable(filteredData);
+            break;
+        case 'spreading':
+            renderSpreadingTable(filteredData);
+            break;
+        case 'cutting':
+            renderCuttingTable(filteredData);
+            break;
+        case 'inspection':
+            renderInspectionTable(filteredData);
+            break;
+    }
+}
+
+// Get searchable text from item based on tab
+function getSearchableText(item, tab) {
+    switch(tab) {
+        case 'markers':
+            return `${item.marker_id} ${item.po_number} ${item.style_code} ${item.status}`;
+        case 'spreading':
+            return `${item.spreading_id} ${item.marker_id} ${item.table_no} ${item.operator_name}`;
+        case 'cutting':
+            return `${item.cutting_id} ${item.bundle_id} ${item.machine_name} ${item.operator_name}`;
+        case 'inspection':
+            return `${item.bundle_id} ${item.status} ${item.inspector_name}`;
+        default:
+            return '';
+    }
+}
+
+// ============= MODAL FUNCTIONS =============
 
 // Open marker modal
 function openMarkerModal() {
@@ -523,9 +827,23 @@ async function createMarker() {
             return;
         }
         
+        // Add to original data
+        const newMarker = {
+            marker_id: `MKR-${String(originalData.markers.length + 1).padStart(3, '0')}`,
+            po_number: document.getElementById('markerPO').selectedOptions[0].text.split(' - ')[0],
+            style_code: document.getElementById('markerPO').selectedOptions[0].text.split(' - ')[1] || 'N/A',
+            efficiency: efficiency,
+            ply_height: markerData.ply_height,
+            table_length: markerData.table_length,
+            status: 'PENDING',
+            created_at: new Date().toISOString()
+        };
+        
+        originalData.markers.push(newMarker);
+        renderMarkersTable(originalData.markers);
+        
         showSuccess('Marker created successfully!');
         closeMarkerModal();
-        loadMarkers();
         
     } catch (error) {
         console.error('Error creating marker:', error);
@@ -536,8 +854,12 @@ async function createMarker() {
 // Approve marker
 function approveMarker(markerId) {
     if (confirm(`Approve marker ${markerId}?`)) {
-        showSuccess(`Marker ${markerId} approved successfully!`);
-        loadMarkers();
+        const marker = originalData.markers.find(m => m.marker_id === markerId);
+        if (marker) {
+            marker.status = 'APPROVED';
+            renderMarkersTable(originalData.markers);
+            showSuccess(`Marker ${markerId} approved successfully!`);
+        }
     }
 }
 
@@ -548,8 +870,7 @@ function openSpreadingModal() {
     
     const markerSelect = document.getElementById('spreadingMarker');
     markerSelect.innerHTML = '<option value="">Select Marker</option>' + 
-        '<option value="1">MKR-001</option>' +
-        '<option value="2">MKR-002</option>';
+        originalData.markers.map(m => `<option value="${m.marker_id}">${m.marker_id}</option>`).join('');
     
     modal.classList.remove('hidden');
     setTimeout(() => {
@@ -585,17 +906,21 @@ async function recordSpreading() {
         }
         
         const spreadingData = {
-            marker_id: parseInt(document.getElementById('spreadingMarker').value),
+            spreading_id: `SPR-${String(originalData.spreading.length + 1).padStart(3, '0')}`,
+            marker_id: document.getElementById('spreadingMarker').value,
             table_no: document.getElementById('tableNo').value,
             actual_plies: actualPlies,
             planned_plies: plannedPlies,
             length_consumed: parseFloat(document.getElementById('lengthConsumed').value),
-            operator_id: document.getElementById('spreadingOperator').value
+            operator_name: document.getElementById('spreadingOperator').value,
+            start_time: new Date().toISOString()
         };
+        
+        originalData.spreading.push(spreadingData);
+        renderSpreadingTable(originalData.spreading);
         
         showSuccess('Spreading recorded successfully!');
         closeSpreadingModal();
-        loadSpreading();
         
     } catch (error) {
         console.error('Error recording spreading:', error);
@@ -642,19 +967,21 @@ async function recordCutting() {
         }
         
         const cuttingData = {
-            bundle_id: parseInt(document.getElementById('cuttingBundle').value),
-            spreading_id: parseInt(document.getElementById('cuttingSpreading').value),
+            cutting_id: `CUT-${String(originalData.cutting.length + 1).padStart(3, '0')}`,
+            bundle_id: document.getElementById('cuttingBundle').selectedOptions[0].text,
             panel_count: panelCount,
             marker_panel_count: markerPanelCount,
             reject_panels: parseInt(document.getElementById('rejectPanels').value),
-            machine_id: document.getElementById('cuttingMachine').value || null,
-            operator_id: document.getElementById('cuttingOperator').value
+            machine_name: document.getElementById('cuttingMachine').selectedOptions[0]?.text || 'Unknown',
+            operator_name: document.getElementById('cuttingOperator').value,
+            cutting_time: new Date().toISOString()
         };
         
-        showSuccess('Cutting recorded successfully! Bundle created.');
+        originalData.cutting.push(cuttingData);
+        renderCuttingTable(originalData.cutting);
+        
+        showSuccess('Cutting recorded successfully!');
         closeCuttingRecordModal();
-        loadCutting();
-        loadPanelInspections();
         
     } catch (error) {
         console.error('Error recording cutting:', error);
@@ -695,6 +1022,7 @@ async function submitPanelInspection() {
     try {
         const totalPanels = parseInt(document.getElementById('totalPanels').value);
         const defectCount = parseInt(document.getElementById('defectCount').value);
+        const bundleId = document.getElementById('inspectionBundleId').value;
         
         if (defectCount > totalPanels) {
             showError('Defect count cannot exceed total panels');
@@ -704,9 +1032,24 @@ async function submitPanelInspection() {
         const defectPercent = (defectCount / totalPanels) * 100;
         let status = defectPercent < 2 ? 'APPROVED' : defectPercent < 5 ? 'REWORK' : 'REJECTED';
         
+        // Add inspection record
+        const inspectionData = {
+            bundle_id: bundleId,
+            total_panels: totalPanels,
+            defect_count: defectCount,
+            defect_percent: parseFloat(defectPercent.toFixed(2)),
+            rework_qty: parseInt(document.getElementById('reworkQty').value),
+            reject_qty: parseInt(document.getElementById('rejectQty').value),
+            status: status,
+            inspector_name: document.getElementById('panelInspector').value,
+            remarks: document.getElementById('panelRemarks').value
+        };
+        
+        originalData.inspection.push(inspectionData);
+        renderInspectionTable(originalData.inspection);
+        
         showSuccess(`Inspection completed: ${status} (Defect rate: ${defectPercent.toFixed(2)}%)`);
         closePanelInspectionModal();
-        loadPanelInspections();
         
     } catch (error) {
         console.error('Error submitting inspection:', error);
@@ -714,49 +1057,21 @@ async function submitPanelInspection() {
     }
 }
 
-// Setup search and filters
-function setupSearchAndFilters() {
-    const tabs = ['markers', 'spreading', 'cutting', 'inspection'];
-    
-    tabs.forEach(tab => {
-        const container = document.querySelector(`#${tab}Tab .bg-white .flex.items-center.justify-between`);
-        if (container) {
-            const searchInput = document.createElement('input');
-            searchInput.type = 'text';
-            searchInput.placeholder = `Search ${tab}...`;
-            searchInput.className = 'px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500';
-            searchInput.setAttribute('data-tab', tab);
-            
-            searchInput.addEventListener('input', (e) => {
-                filterTable(tab, e.target.value);
-            });
-            
-            container.appendChild(searchInput);
-        }
-    });
+// View functions (placeholder)
+function viewMarker(markerId) {
+    showInfo(`Viewing marker: ${markerId}`);
 }
 
-// Filter table
-function filterTable(tab, searchTerm) {
-    const tableIds = {
-        markers: 'markersBody',
-        spreading: 'spreadingBody',
-        cutting: 'cuttingBody',
-        inspection: 'inspectionBody'
-    };
-    
-    const tbody = document.getElementById(tableIds[tab]);
-    const rows = tbody.querySelectorAll('tr');
-    const term = searchTerm.toLowerCase();
-    
-    rows.forEach(row => {
-        const text = row.textContent.toLowerCase();
-        if (text.includes(term) || term === '') {
-            row.style.display = '';
-        } else {
-            row.style.display = 'none';
-        }
-    });
+function viewSpreading(spreadingId) {
+    showInfo(`Viewing spreading: ${spreadingId}`);
+}
+
+function viewCutting(cuttingId) {
+    showInfo(`Viewing cutting: ${cuttingId}`);
+}
+
+function viewInspection(bundleId) {
+    showInfo(`Viewing inspection for bundle: ${bundleId}`);
 }
 
 // Helper functions
@@ -777,6 +1092,10 @@ function showError(message) {
 
 function showSuccess(message) {
     showToast(message, 'success');
+}
+
+function showInfo(message) {
+    showToast(message, 'info');
 }
 
 function showToast(message, type = 'info') {

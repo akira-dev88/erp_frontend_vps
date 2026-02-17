@@ -1,6 +1,13 @@
 // frontend/js/sewing.js
 let currentTab = 'lines';
 let efficiencyChart;
+let originalData = {
+    lines: [],
+    operations: [],
+    operators: [],
+    machines: [],
+    recentOperations: []
+};
 
 // Initialize sewing page
 async function initSewingPage() {
@@ -63,6 +70,12 @@ function switchTab(tab) {
             content.classList.add('hidden');
         }
     });
+    
+    // Clear search input when switching tabs
+    const searchInput = document.querySelector(`input[data-tab="${tab}"]`);
+    if (searchInput) {
+        searchInput.value = '';
+    }
 }
 
 // Load sewing stats with animation
@@ -80,7 +93,9 @@ async function loadSewingStats() {
 // Animate number counting
 function animateNumber(elementId, finalValue) {
     const element = document.getElementById(elementId);
-    const startValue = parseInt(element.textContent) || 0;
+    if (!element) return;
+    
+    const startValue = parseInt(element.textContent.replace(/,/g, '')) || 0;
     const duration = 1000;
     const startTime = performance.now();
 
@@ -89,7 +104,7 @@ function animateNumber(elementId, finalValue) {
         const progress = Math.min(elapsed / duration, 1);
         const currentValue = Math.floor(startValue + (finalValue - startValue) * progress);
         
-        element.textContent = currentValue;
+        element.textContent = currentValue.toLocaleString();
 
         if (progress < 1) {
             requestAnimationFrame(updateNumber);
@@ -170,7 +185,7 @@ function initEfficiencyChart() {
 // Load production lines
 async function loadProductionLines() {
     try {
-        const linesData = [
+        originalData.lines = [
             {
                 line_id: 'LINE-A',
                 line_name: 'Assembly Line A',
@@ -200,71 +215,97 @@ async function loadProductionLines() {
                 current_load: 380,
                 efficiency: 78,
                 status: 'ACTIVE'
+            },
+            {
+                line_id: 'LINE-D',
+                line_name: 'Sample Line D',
+                floor: 'Second Floor',
+                supervisor: 'Priya Mehta',
+                target_sam: 14.5,
+                current_load: 320,
+                efficiency: 88,
+                status: 'ACTIVE'
             }
         ];
         
-        const tbody = document.getElementById('linesBody');
-        const countSpan = document.getElementById('linesCount');
-        
-        countSpan.textContent = `${linesData.length} lines`;
-        
-        tbody.innerHTML = linesData.map(line => `
-            <tr class="hover:bg-slate-50 transition-colors group">
-                <td class="px-6 py-4">
-                    <span class="text-sm font-medium text-slate-900">${line.line_id}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${line.line_name}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${line.floor}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${line.supervisor}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${line.target_sam} min</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${line.current_load} pcs</span>
-                </td>
-                <td class="px-6 py-4">
-                    <div class="flex items-center space-x-2">
-                        <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
-                            <div class="h-full bg-indigo-600 rounded-full" style="width: ${line.efficiency}%;"></div>
-                        </div>
-                        <span class="text-xs font-medium ${line.efficiency >= 85 ? 'text-emerald-600' : line.efficiency >= 75 ? 'text-amber-600' : 'text-red-600'}">
-                            ${line.efficiency}%
-                        </span>
-                    </div>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
-                        ${line.status}
-                    </span>
-                </td>
-                <td class="px-6 py-4">
-                    <div class="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button onclick="viewLineDetails('${line.line_id}')" class="p-1 text-slate-400 hover:text-indigo-600 transition-colors" title="View Details">
-                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                            </svg>
-                        </button>
-                    </div>
-                </td>
-            </tr>
-        `).join('');
+        renderLinesTable(originalData.lines);
         
     } catch (error) {
         console.error('Error loading production lines:', error);
     }
 }
 
+// Render lines table
+function renderLinesTable(data) {
+    const tbody = document.getElementById('linesBody');
+    const countSpan = document.getElementById('linesCount');
+    
+    countSpan.textContent = `${data.length} lines`;
+    
+    if (data.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="9" class="px-6 py-8 text-center text-sm text-slate-500">
+                    No matching records found
+                </td>
+            </tr>
+        `;
+        return;
+    }
+    
+    tbody.innerHTML = data.map(line => `
+        <tr class="hover:bg-slate-50 transition-colors group">
+            <td class="px-6 py-4">
+                <span class="text-sm font-medium text-slate-900">${line.line_id}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${line.line_name}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${line.floor}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${line.supervisor}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${line.target_sam} min</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${line.current_load} pcs</span>
+            </td>
+            <td class="px-6 py-4">
+                <div class="flex items-center space-x-2">
+                    <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-indigo-600 rounded-full" style="width: ${line.efficiency}%;"></div>
+                    </div>
+                    <span class="text-xs font-medium ${line.efficiency >= 85 ? 'text-emerald-600' : line.efficiency >= 75 ? 'text-amber-600' : 'text-red-600'}">
+                        ${line.efficiency}%
+                    </span>
+                </div>
+            </td>
+            <td class="px-6 py-4">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                    ${line.status}
+                </span>
+            </td>
+            <td class="px-6 py-4">
+                <div class="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button onclick="viewLineDetails('${line.line_id}')" class="p-1 text-slate-400 hover:text-indigo-600 transition-colors" title="View Details">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
 // Load operations master
 async function loadOperationsMaster() {
     try {
-        const operationsData = [
+        originalData.operations = [
             {
                 operation_code: 'SEW-01',
                 operation_name: 'Shoulder Join',
@@ -296,54 +337,78 @@ async function loadOperationsMaster() {
                 sam_value: 1.1,
                 machine_type: 'Coverstitch',
                 skill_level: 'Senior'
+            },
+            {
+                operation_code: 'SEW-05',
+                operation_name: 'Hemming',
+                category: 'SEWING',
+                sam_value: 0.9,
+                machine_type: 'Lockstitch',
+                skill_level: 'Junior'
             }
         ];
         
-        const tbody = document.getElementById('operationsBody');
-        
-        tbody.innerHTML = operationsData.map(op => `
-            <tr class="hover:bg-slate-50 transition-colors group">
-                <td class="px-6 py-4">
-                    <span class="text-sm font-medium text-slate-900">${op.operation_code}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${op.operation_name}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${op.category}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm font-medium text-slate-900">${op.sam_value} min</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${op.machine_type}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
-                        ${op.skill_level}
-                    </span>
-                </td>
-                <td class="px-6 py-4">
-                    <div class="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button onclick="editOperation('${op.operation_code}')" class="p-1 text-slate-400 hover:text-indigo-600 transition-colors" title="Edit">
-                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                            </svg>
-                        </button>
-                    </div>
-                </td>
-            </tr>
-        `).join('');
+        renderOperationsTable(originalData.operations);
         
     } catch (error) {
         console.error('Error loading operations master:', error);
     }
 }
 
+// Render operations table
+function renderOperationsTable(data) {
+    const tbody = document.getElementById('operationsBody');
+    
+    if (data.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7" class="px-6 py-8 text-center text-sm text-slate-500">
+                    No matching records found
+                </td>
+            </tr>
+        `;
+        return;
+    }
+    
+    tbody.innerHTML = data.map(op => `
+        <tr class="hover:bg-slate-50 transition-colors group">
+            <td class="px-6 py-4">
+                <span class="text-sm font-medium text-slate-900">${op.operation_code}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${op.operation_name}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${op.category}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm font-medium text-slate-900">${op.sam_value} min</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${op.machine_type}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
+                    ${op.skill_level}
+                </span>
+            </td>
+            <td class="px-6 py-4">
+                <div class="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button onclick="editOperation('${op.operation_code}')" class="p-1 text-slate-400 hover:text-indigo-600 transition-colors" title="Edit">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
 // Load operators
 async function loadOperators() {
     try {
-        const operatorsData = [
+        originalData.operators = [
             {
                 operator_id: 'OP-001',
                 name: 'Rajesh Kumar',
@@ -370,62 +435,87 @@ async function loadOperators() {
                 today_output: 98,
                 efficiency: 96,
                 status: 'ACTIVE'
+            },
+            {
+                operator_id: 'OP-004',
+                name: 'Sneha Reddy',
+                designation: 'Senior Tailor',
+                skill_level: 'Senior',
+                today_output: 82,
+                efficiency: 90,
+                status: 'ACTIVE'
             }
         ];
         
-        const tbody = document.getElementById('operatorsBody');
-        
-        tbody.innerHTML = operatorsData.map(op => `
-            <tr class="hover:bg-slate-50 transition-colors group">
-                <td class="px-6 py-4">
-                    <span class="text-sm font-medium text-slate-900">${op.operator_id}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${op.name}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${op.designation}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${op.skill_level === 'Master' ? 'bg-purple-100 text-purple-800' : op.skill_level === 'Senior' ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-800'}">
-                        ${op.skill_level}
-                    </span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm font-medium text-slate-900">${op.today_output} pcs</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm ${op.efficiency >= 90 ? 'text-emerald-600 font-medium' : 'text-slate-600'}">
-                        ${op.efficiency}%
-                    </span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
-                        ${op.status}
-                    </span>
-                </td>
-                <td class="px-6 py-4">
-                    <div class="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button onclick="viewOperator('${op.operator_id}')" class="p-1 text-slate-400 hover:text-indigo-600 transition-colors" title="View Details">
-                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                            </svg>
-                        </button>
-                    </div>
-                </td>
-            </tr>
-        `).join();
+        renderOperatorsTable(originalData.operators);
         
     } catch (error) {
         console.error('Error loading operators:', error);
     }
 }
 
+// Render operators table
+function renderOperatorsTable(data) {
+    const tbody = document.getElementById('operatorsBody');
+    
+    if (data.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="8" class="px-6 py-8 text-center text-sm text-slate-500">
+                    No matching records found
+                </td>
+            </tr>
+        `;
+        return;
+    }
+    
+    tbody.innerHTML = data.map(op => `
+        <tr class="hover:bg-slate-50 transition-colors group">
+            <td class="px-6 py-4">
+                <span class="text-sm font-medium text-slate-900">${op.operator_id}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${op.name}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${op.designation}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${op.skill_level === 'Master' ? 'bg-purple-100 text-purple-800' : op.skill_level === 'Senior' ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-800'}">
+                    ${op.skill_level}
+                </span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm font-medium text-slate-900">${op.today_output} pcs</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm ${op.efficiency >= 90 ? 'text-emerald-600 font-medium' : 'text-slate-600'}">
+                    ${op.efficiency}%
+                </span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                    ${op.status}
+                </span>
+            </td>
+            <td class="px-6 py-4">
+                <div class="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button onclick="viewOperator('${op.operator_id}')" class="p-1 text-slate-400 hover:text-indigo-600 transition-colors" title="View Details">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join();
+}
+
 // Load machines
 async function loadMachines() {
     try {
-        const machinesData = [
+        originalData.machines = [
             {
                 machine_code: 'SNG-001',
                 machine_name: 'Single Needle Lockstitch',
@@ -449,55 +539,79 @@ async function loadMachines() {
                 model: 'Juki MF-7523',
                 status: 'MAINTENANCE',
                 last_maintenance: '2024-02-01'
+            },
+            {
+                machine_code: 'SNG-002',
+                machine_name: 'Single Needle Lockstitch',
+                type: 'SEWING',
+                model: 'Juki DDL-9000',
+                status: 'ACTIVE',
+                last_maintenance: '2024-01-25'
             }
         ];
         
-        const tbody = document.getElementById('machinesBody');
-        
-        tbody.innerHTML = machinesData.map(machine => `
-            <tr class="hover:bg-slate-50 transition-colors group">
-                <td class="px-6 py-4">
-                    <span class="text-sm font-medium text-slate-900">${machine.machine_code}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${machine.machine_name}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${machine.type}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${machine.model}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${machine.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-                        ${machine.status}
-                    </span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${formatDate(machine.last_maintenance)}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <div class="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button onclick="viewMachine('${machine.machine_code}')" class="p-1 text-slate-400 hover:text-indigo-600 transition-colors" title="View Details">
-                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                            </svg>
-                        </button>
-                    </div>
-                </td>
-            </tr>
-        `).join();
+        renderMachinesTable(originalData.machines);
         
     } catch (error) {
         console.error('Error loading machines:', error);
     }
 }
 
+// Render machines table
+function renderMachinesTable(data) {
+    const tbody = document.getElementById('machinesBody');
+    
+    if (data.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7" class="px-6 py-8 text-center text-sm text-slate-500">
+                    No matching records found
+                </td>
+            </tr>
+        `;
+        return;
+    }
+    
+    tbody.innerHTML = data.map(machine => `
+        <tr class="hover:bg-slate-50 transition-colors group">
+            <td class="px-6 py-4">
+                <span class="text-sm font-medium text-slate-900">${machine.machine_code}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${machine.machine_name}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${machine.type}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${machine.model}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${machine.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                    ${machine.status}
+                </span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${formatDate(machine.last_maintenance)}</span>
+            </td>
+            <td class="px-6 py-4">
+                <div class="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button onclick="viewMachine('${machine.machine_code}')" class="p-1 text-slate-400 hover:text-indigo-600 transition-colors" title="View Details">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join();
+}
+
 // Load recent operations
 async function loadRecentOperations() {
     try {
-        const operationsData = [
+        originalData.recentOperations = [
             {
                 transaction_id: 'SEW-001',
                 bundle_id: 'BND-001',
@@ -517,47 +631,73 @@ async function loadRecentOperations() {
                 defects: 2,
                 time: new Date().toISOString(),
                 status: 'COMPLETED'
+            },
+            {
+                transaction_id: 'SEW-003',
+                bundle_id: 'BND-002',
+                operation: 'Side Seam',
+                operator: 'Amit Patel',
+                output: 52,
+                defects: 0,
+                time: new Date().toISOString(),
+                status: 'COMPLETED'
             }
         ];
         
-        const tbody = document.getElementById('recentOperationsBody');
-        
-        tbody.innerHTML = operationsData.map(op => `
-            <tr class="hover:bg-slate-50 transition-colors">
-                <td class="px-6 py-4">
-                    <span class="text-sm font-medium text-slate-900">${op.transaction_id}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${op.bundle_id}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${op.operation}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${op.operator}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm font-medium text-slate-900">${op.output}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm ${op.defects > 0 ? 'text-red-600' : 'text-slate-600'}">
-                        ${op.defects}
-                    </span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="text-sm text-slate-600">${formatTime(op.time)}</span>
-                </td>
-                <td class="px-6 py-4">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
-                        ${op.status}
-                    </span>
-                </td>
-            </tr>
-        `).join();
+        renderRecentOperationsTable(originalData.recentOperations);
         
     } catch (error) {
         console.error('Error loading recent operations:', error);
     }
+}
+
+// Render recent operations table
+function renderRecentOperationsTable(data) {
+    const tbody = document.getElementById('recentOperationsBody');
+    
+    if (data.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="8" class="px-6 py-8 text-center text-sm text-slate-500">
+                    No matching records found
+                </td>
+            </tr>
+        `;
+        return;
+    }
+    
+    tbody.innerHTML = data.map(op => `
+        <tr class="hover:bg-slate-50 transition-colors">
+            <td class="px-6 py-4">
+                <span class="text-sm font-medium text-slate-900">${op.transaction_id}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${op.bundle_id}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${op.operation}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${op.operator}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm font-medium text-slate-900">${op.output}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm ${op.defects > 0 ? 'text-red-600' : 'text-slate-600'}">
+                    ${op.defects}
+                </span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm text-slate-600">${formatTime(op.time)}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                    ${op.status}
+                </span>
+            </td>
+        </tr>
+    `).join();
 }
 
 // Load dropdown options
@@ -605,6 +745,197 @@ async function loadDropdownOptions() {
         console.error('Error loading dropdown options:', error);
     }
 }
+
+// ============= SEARCH FUNCTIONALITY =============
+
+// Setup search and filters
+function setupSearchAndFilters() {
+    const tabs = ['lines', 'operations', 'operators', 'machines'];
+    
+    tabs.forEach(tab => {
+        const tabContent = document.getElementById(`${tab}Tab`);
+        if (!tabContent) return;
+        
+        const headerDiv = tabContent.querySelector('.bg-white .flex.items-center.justify-between');
+        if (!headerDiv) return;
+        
+        // Create search container
+        const searchContainer = document.createElement('div');
+        searchContainer.className = 'flex items-center space-x-2';
+        
+        // Create search input
+        const searchInput = document.createElement('input');
+        searchInput.type = 'text';
+        searchInput.placeholder = `Search ${tab}...`;
+        searchInput.className = 'px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-64';
+        searchInput.setAttribute('data-tab', tab);
+        
+        // Create clear button (initially hidden)
+        const clearButton = document.createElement('button');
+        clearButton.className = 'p-2 text-slate-400 hover:text-slate-600 hidden';
+        clearButton.innerHTML = `
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        `;
+        clearButton.onclick = () => {
+            searchInput.value = '';
+            clearButton.classList.add('hidden');
+            filterTable(tab, '');
+        };
+        
+        // Add event listener for search with debounce
+        let debounceTimer;
+        searchInput.addEventListener('input', (e) => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                const value = e.target.value;
+                filterTable(tab, value);
+                
+                // Show/hide clear button
+                if (value.length > 0) {
+                    clearButton.classList.remove('hidden');
+                } else {
+                    clearButton.classList.add('hidden');
+                }
+            }, 300);
+        });
+        
+        searchContainer.appendChild(searchInput);
+        searchContainer.appendChild(clearButton);
+        
+        // Add search container to header
+        headerDiv.appendChild(searchContainer);
+    });
+    
+    // Add search for recent operations (which is not in tabs)
+    const recentHeader = document.querySelector('.mt-6 .bg-white .px-6.py-4.flex.items-center.justify-between');
+    if (recentHeader) {
+        const searchContainer = document.createElement('div');
+        searchContainer.className = 'flex items-center space-x-2';
+        
+        const searchInput = document.createElement('input');
+        searchInput.type = 'text';
+        searchInput.placeholder = 'Search recent operations...';
+        searchInput.className = 'px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-64';
+        searchInput.setAttribute('data-tab', 'recent');
+        
+        const clearButton = document.createElement('button');
+        clearButton.className = 'p-2 text-slate-400 hover:text-slate-600 hidden';
+        clearButton.innerHTML = `
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        `;
+        clearButton.onclick = () => {
+            searchInput.value = '';
+            clearButton.classList.add('hidden');
+            filterRecentOperations('');
+        };
+        
+        let debounceTimer;
+        searchInput.addEventListener('input', (e) => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                const value = e.target.value;
+                filterRecentOperations(value);
+                
+                if (value.length > 0) {
+                    clearButton.classList.remove('hidden');
+                } else {
+                    clearButton.classList.add('hidden');
+                }
+            }, 300);
+        });
+        
+        searchContainer.appendChild(searchInput);
+        searchContainer.appendChild(clearButton);
+        recentHeader.appendChild(searchContainer);
+    }
+}
+
+// Filter table based on search term
+function filterTable(tab, searchTerm) {
+    const term = searchTerm.toLowerCase().trim();
+    
+    if (!originalData[tab]) return;
+    
+    if (term === '') {
+        // Show all records
+        switch(tab) {
+            case 'lines':
+                renderLinesTable(originalData.lines);
+                break;
+            case 'operations':
+                renderOperationsTable(originalData.operations);
+                break;
+            case 'operators':
+                renderOperatorsTable(originalData.operators);
+                break;
+            case 'machines':
+                renderMachinesTable(originalData.machines);
+                break;
+        }
+        return;
+    }
+    
+    // Filter records based on search term
+    const filteredData = originalData[tab].filter(item => {
+        const searchableText = getSearchableText(item, tab).toLowerCase();
+        return searchableText.includes(term);
+    });
+    
+    // Render filtered data
+    switch(tab) {
+        case 'lines':
+            renderLinesTable(filteredData);
+            break;
+        case 'operations':
+            renderOperationsTable(filteredData);
+            break;
+        case 'operators':
+            renderOperatorsTable(filteredData);
+            break;
+        case 'machines':
+            renderMachinesTable(filteredData);
+            break;
+    }
+}
+
+// Filter recent operations
+function filterRecentOperations(searchTerm) {
+    const term = searchTerm.toLowerCase().trim();
+    
+    if (term === '') {
+        renderRecentOperationsTable(originalData.recentOperations);
+        return;
+    }
+    
+    const filteredData = originalData.recentOperations.filter(item => {
+        const searchableText = `${item.transaction_id} ${item.bundle_id} ${item.operation} ${item.operator} ${item.status}`.toLowerCase();
+        return searchableText.includes(term);
+    });
+    
+    renderRecentOperationsTable(filteredData);
+}
+
+// Get searchable text from item based on tab
+function getSearchableText(item, tab) {
+    switch(tab) {
+        case 'lines':
+            return `${item.line_id} ${item.line_name} ${item.floor} ${item.supervisor} ${item.status}`;
+        case 'operations':
+            return `${item.operation_code} ${item.operation_name} ${item.category} ${item.machine_type} ${item.skill_level}`;
+        case 'operators':
+            return `${item.operator_id} ${item.name} ${item.designation} ${item.skill_level} ${item.status}`;
+        case 'machines':
+            return `${item.machine_code} ${item.machine_name} ${item.type} ${item.model} ${item.status}`;
+        default:
+            return '';
+    }
+}
+
+// ============= MODAL FUNCTIONS =============
 
 // Open line loading modal
 function openLineLoadingModal() {
@@ -684,6 +1015,7 @@ function closeOperationModal() {
     setTimeout(() => {
         modal.classList.add('hidden');
         document.getElementById('operationForm').reset();
+        document.getElementById('opReworkFlag').checked = false;
     }, 300);
 }
 
@@ -706,9 +1038,23 @@ async function recordOperation() {
             return;
         }
         
+        // Add to recent operations
+        const newOperation = {
+            transaction_id: `SEW-${String(originalData.recentOperations.length + 1).padStart(3, '0')}`,
+            bundle_id: `BND-${String(opData.bundle_id).padStart(3, '0')}`,
+            operation: document.getElementById('opOperation').selectedOptions[0].text.split(' - ')[1],
+            operator: document.getElementById('opOperator').selectedOptions[0].text,
+            output: opData.output_qty,
+            defects: opData.defect_qty,
+            time: new Date().toISOString(),
+            status: 'COMPLETED'
+        };
+        
+        originalData.recentOperations.unshift(newOperation);
+        renderRecentOperationsTable(originalData.recentOperations);
+        
         showSuccess('Sewing operation recorded successfully!');
         closeOperationModal();
-        loadRecentOperations();
         loadSewingStats();
         
     } catch (error) {
@@ -717,49 +1063,21 @@ async function recordOperation() {
     }
 }
 
-// Setup search and filters
-function setupSearchAndFilters() {
-    const tabs = ['lines', 'operations', 'operators', 'machines'];
-    
-    tabs.forEach(tab => {
-        const container = document.querySelector(`#${tab}Tab .bg-white .flex.items-center.justify-between`);
-        if (container) {
-            const searchInput = document.createElement('input');
-            searchInput.type = 'text';
-            searchInput.placeholder = `Search ${tab}...`;
-            searchInput.className = 'px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500';
-            searchInput.setAttribute('data-tab', tab);
-            
-            searchInput.addEventListener('input', (e) => {
-                filterTable(tab, e.target.value);
-            });
-            
-            container.appendChild(searchInput);
-        }
-    });
+// View functions (placeholder)
+function viewLineDetails(lineId) {
+    showInfo(`Viewing line details: ${lineId}`);
 }
 
-// Filter table
-function filterTable(tab, searchTerm) {
-    const tableIds = {
-        lines: 'linesBody',
-        operations: 'operationsBody',
-        operators: 'operatorsBody',
-        machines: 'machinesBody'
-    };
-    
-    const tbody = document.getElementById(tableIds[tab]);
-    const rows = tbody.querySelectorAll('tr');
-    const term = searchTerm.toLowerCase();
-    
-    rows.forEach(row => {
-        const text = row.textContent.toLowerCase();
-        if (text.includes(term) || term === '') {
-            row.style.display = '';
-        } else {
-            row.style.display = 'none';
-        }
-    });
+function viewOperator(operatorId) {
+    showInfo(`Viewing operator: ${operatorId}`);
+}
+
+function viewMachine(machineCode) {
+    showInfo(`Viewing machine: ${machineCode}`);
+}
+
+function editOperation(operationCode) {
+    showInfo(`Editing operation: ${operationCode}`);
 }
 
 // Helper functions
@@ -786,6 +1104,10 @@ function showError(message) {
 
 function showSuccess(message) {
     showToast(message, 'success');
+}
+
+function showInfo(message) {
+    showToast(message, 'info');
 }
 
 function showToast(message, type = 'info') {

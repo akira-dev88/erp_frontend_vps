@@ -1,38 +1,49 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Garment ERP | Packing Section</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <script src="js/ai-assistant.js"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
+        rel="stylesheet">
     <style>
         * {
             font-family: 'Inter', sans-serif;
         }
+
         .modal-transition {
             transition: opacity 0.3s ease, transform 0.3s ease;
         }
+
         .tab-transition {
             transition: all 0.3s ease;
         }
+
         .table-row-hover:hover {
             background-color: #f8fafc;
         }
+
         .badge-success {
             background-color: #10b981;
             color: white;
         }
+
         .badge-warning {
             background-color: #f59e0b;
             color: white;
         }
+
         .badge-danger {
             background-color: #ef4444;
             color: white;
         }
     </style>
 </head>
+
 <body class="bg-slate-50">
     <!-- Header -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
@@ -41,7 +52,8 @@
                 <div class="flex items-center space-x-3">
                     <div class="h-10 w-10 bg-indigo-600 rounded-lg flex items-center justify-center">
                         <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
                     </div>
                     <div>
@@ -52,13 +64,15 @@
                 <div class="flex items-center space-x-6">
                     <div class="flex items-center space-x-3">
                         <svg class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                         <span class="text-sm font-medium text-slate-600" id="currentDateTime"></span>
                     </div>
                     <div class="h-8 w-8 bg-slate-100 rounded-full flex items-center justify-center">
                         <svg class="h-5 w-5 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                         </svg>
                     </div>
                 </div>
@@ -70,75 +84,99 @@
     <nav class="bg-white border-b border-slate-200">
         <div class="px-6">
             <div class="flex space-x-1 overflow-x-auto py-2">
-                <a href="dashboard.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                <a href="dashboard.html"
+                    class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                     </svg>
                     <span>Dashboard</span>
                 </a>
-                <a href="buyers.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                <a href="buyers.html"
+                    class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                     </svg>
                     <span>Buyers</span>
                 </a>
-                <a href="styles.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                <a href="styles.html"
+                    class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
                     </svg>
                     <span>Styles</span>
                 </a>
-                <a href="orders.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                <a href="orders.html"
+                    class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                     </svg>
                     <span>Orders</span>
                 </a>
-                <a href="fabric.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                <a href="fabric.html"
+                    class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                     </svg>
                     <span>Fabric</span>
                 </a>
-                <a href="cutting.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                <a href="cutting.html"
+                    class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z" />
                     </svg>
                     <span>Cutting</span>
                 </a>
-                <a href="sewing.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                <a href="sewing.html"
+                    class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M15 12H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     <span>Sewing</span>
                 </a>
-                <a href="bundles.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                <a href="bundles.html"
+                    class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
                     </svg>
                     <span>Bundles</span>
                 </a>
-                <a href="quality.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                <a href="quality.html"
+                    class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
                     </svg>
                     <span>Quality</span>
                 </a>
-                <a href="packing.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg bg-indigo-50 text-indigo-600 font-medium">
+                <a href="packing.html"
+                    class="flex items-center space-x-2 px-4 py-2 rounded-lg bg-indigo-50 text-indigo-600 font-medium">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                     </svg>
                     <span>Packing</span>
                 </a>
-                <a href="dispatch.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                <a href="dispatch.html"
+                    class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
                     </svg>
                     <span>Dispatch</span>
                 </a>
-                <a href="reports.html" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                <a href="reports.html"
+                    class="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
                     <span>Reports</span>
                 </a>
@@ -155,21 +193,27 @@
                 <p class="text-sm text-slate-500 mt-1">Manage garment packing, carton creation, and box audits</p>
             </div>
             <div class="flex flex-wrap gap-3">
-                <button onclick="openPackingModal()" class="inline-flex items-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">
+                <button onclick="openPackingModal()"
+                    class="inline-flex items-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">
                     <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                     </svg>
                     Pack Garments
                 </button>
-                <button onclick="openCartonModal()" class="inline-flex items-center px-4 py-2 bg-white border border-slate-200 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 transition-colors">
+                <button onclick="openCartonModal()"
+                    class="inline-flex items-center px-4 py-2 bg-white border border-slate-200 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 transition-colors">
                     <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
                     </svg>
                     Create Carton
                 </button>
-                <button onclick="openBoxAuditModal()" class="inline-flex items-center px-4 py-2 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 transition-colors">
+                <button onclick="openBoxAuditModal()"
+                    class="inline-flex items-center px-4 py-2 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 transition-colors">
                     <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     Box Audit
                 </button>
@@ -187,7 +231,8 @@
                     </div>
                     <div class="h-12 w-12 bg-indigo-50 rounded-lg flex items-center justify-center">
                         <svg class="h-6 w-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                         </svg>
                     </div>
                 </div>
@@ -202,7 +247,8 @@
                     </div>
                     <div class="h-12 w-12 bg-blue-50 rounded-lg flex items-center justify-center">
                         <svg class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
                         </svg>
                     </div>
                 </div>
@@ -217,7 +263,8 @@
                     </div>
                     <div class="h-12 w-12 bg-emerald-50 rounded-lg flex items-center justify-center">
                         <svg class="h-6 w-6 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                     </div>
                 </div>
@@ -232,7 +279,8 @@
                     </div>
                     <div class="h-12 w-12 bg-amber-50 rounded-lg flex items-center justify-center">
                         <svg class="h-6 w-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                     </div>
                 </div>
@@ -242,13 +290,16 @@
         <!-- Tabs -->
         <div class="border-b border-slate-200 mb-6">
             <nav class="flex space-x-4">
-                <button onclick="switchTab('cartons')" id="tabCartonsBtn" class="px-4 py-2 text-sm font-medium border-b-2 border-indigo-600 text-indigo-600">
+                <button onclick="switchTab('cartons')" id="tabCartonsBtn"
+                    class="px-4 py-2 text-sm font-medium border-b-2 border-indigo-600 text-indigo-600">
                     Cartons
                 </button>
-                <button onclick="switchTab('packing')" id="tabPackingBtn" class="px-4 py-2 text-sm font-medium text-slate-500 hover:text-slate-700">
+                <button onclick="switchTab('packing')" id="tabPackingBtn"
+                    class="px-4 py-2 text-sm font-medium text-slate-500 hover:text-slate-700">
                     Packing Records
                 </button>
-                <button onclick="switchTab('audits')" id="tabAuditsBtn" class="px-4 py-2 text-sm font-medium text-slate-500 hover:text-slate-700">
+                <button onclick="switchTab('audits')" id="tabAuditsBtn"
+                    class="px-4 py-2 text-sm font-medium text-slate-500 hover:text-slate-700">
                     Box Audits
                 </button>
             </nav>
@@ -267,15 +318,33 @@
                     <table class="w-full">
                         <thead class="bg-slate-50 border-b border-slate-200">
                             <tr>
-                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Carton ID</th>
-                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">PO Number</th>
-                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Carton #</th>
-                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Size Ratio</th>
-                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Quantity</th>
-                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Gross Weight</th>
-                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Shade Sorting</th>
-                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
-                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Carton ID</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    PO Number</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Carton #</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Size Ratio</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Quantity</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Gross Weight</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Shade Sorting</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Status</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Actions</th>
                             </tr>
                         </thead>
                         <tbody id="cartonsBody" class="divide-y divide-slate-100">
@@ -301,15 +370,33 @@
                     <table class="w-full">
                         <thead class="bg-slate-50 border-b border-slate-200">
                             <tr>
-                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Packing ID</th>
-                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Bundle</th>
-                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Poly Thickness</th>
-                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Hanger Type</th>
-                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Barcode</th>
-                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Match Order</th>
-                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Packed By</th>
-                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Time</th>
-                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Packing ID</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Bundle</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Poly Thickness</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Hanger Type</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Barcode</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Match Order</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Packed By</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Time</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Actions</th>
                             </tr>
                         </thead>
                         <tbody id="packingBody" class="divide-y divide-slate-100">
@@ -335,14 +422,30 @@
                     <table class="w-full">
                         <thead class="bg-slate-50 border-b border-slate-200">
                             <tr>
-                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Carton ID</th>
-                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Marking Verified</th>
-                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Shade Sorting</th>
-                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Drop Test</th>
-                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">PO Spec Match</th>
-                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Auditor</th>
-                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Time</th>
-                                <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Carton ID</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Marking Verified</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Shade Sorting</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Drop Test</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    PO Spec Match</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Auditor</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Time</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Status</th>
                             </tr>
                         </thead>
                         <tbody id="auditsBody" class="divide-y divide-slate-100">
@@ -361,33 +464,42 @@
         <div class="fixed inset-0 bg-black/50 transition-opacity" onclick="closePackingModal()"></div>
         <div class="fixed inset-0 overflow-y-auto">
             <div class="flex min-h-full items-center justify-center p-4">
-                <div class="relative bg-white rounded-xl shadow-xl w-full max-w-2xl transform transition-all opacity-0 scale-95" id="packingModalContent">
+                <div class="relative bg-white rounded-xl shadow-xl w-full max-w-2xl transform transition-all opacity-0 scale-95"
+                    id="packingModalContent">
                     <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
                         <h2 class="text-xl font-semibold text-slate-900">Pack Garments</h2>
-                        <button onclick="closePackingModal()" class="text-slate-400 hover:text-slate-500 transition-colors">
+                        <button onclick="closePackingModal()"
+                            class="text-slate-400 hover:text-slate-500 transition-colors">
                             <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12" />
                             </svg>
                         </button>
                     </div>
-                    
+
                     <div class="px-6 py-4">
                         <form id="packingForm" onsubmit="event.preventDefault();" class="space-y-4">
                             <div>
                                 <label class="block text-sm font-medium text-slate-700 mb-1">Bundle *</label>
-                                <select id="packBundle" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required>
+                                <select id="packBundle"
+                                    class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                    required>
                                     <option value="">Select Bundle</option>
                                 </select>
                             </div>
 
                             <div>
-                                <label class="block text-sm font-medium text-slate-700 mb-1">Poly Thickness (mm) *</label>
-                                <input type="number" id="polyThickness" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" step="0.01" min="0" required>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Poly Thickness (mm)
+                                    *</label>
+                                <input type="number" id="polyThickness"
+                                    class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                    step="0.01" min="0" required>
                             </div>
 
                             <div>
                                 <label class="block text-sm font-medium text-slate-700 mb-1">Hanger Type</label>
-                                <select id="hangerType" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                                <select id="hangerType"
+                                    class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
                                     <option value="">No Hanger</option>
                                     <option value="PLASTIC">Plastic Hanger</option>
                                     <option value="WOOD">Wood Hanger</option>
@@ -398,28 +510,41 @@
                             <div>
                                 <label class="block text-sm font-medium text-slate-700 mb-1">Barcode *</label>
                                 <div class="relative">
-                                    <input type="text" id="barcode" class="w-full px-3 py-2 pl-10 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" placeholder="Scan or enter barcode" required>
-                                    <svg class="absolute left-3 top-2.5 h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+                                    <input type="text" id="barcode"
+                                        class="w-full px-3 py-2 pl-10 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                        placeholder="Scan or enter barcode" required>
+                                    <svg class="absolute left-3 top-2.5 h-5 w-5 text-slate-400" fill="none"
+                                        viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
                                     </svg>
                                 </div>
                             </div>
 
                             <div class="flex items-center space-x-2">
-                                <input type="checkbox" id="barcodeMatch" class="h-4 w-4 text-indigo-600 border-slate-200 rounded focus:ring-indigo-500" checked>
-                                <label for="barcodeMatch" class="text-sm text-slate-700">Barcode matches order specification</label>
+                                <input type="checkbox" id="barcodeMatch"
+                                    class="h-4 w-4 text-indigo-600 border-slate-200 rounded focus:ring-indigo-500"
+                                    checked>
+                                <label for="barcodeMatch" class="text-sm text-slate-700">Barcode matches order
+                                    specification</label>
                             </div>
 
                             <div>
                                 <label class="block text-sm font-medium text-slate-700 mb-1">Packed By</label>
-                                <input type="text" id="packedBy" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" value="PACK-001">
+                                <input type="text" id="packedBy"
+                                    class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                    value="PACK-001">
                             </div>
                         </form>
                     </div>
-                    
-                    <div class="flex items-center justify-end space-x-3 px-6 py-4 border-t border-slate-200 bg-slate-50 rounded-b-xl">
-                        <button onclick="closePackingModal()" class="px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-800 transition-colors">Cancel</button>
-                        <button onclick="packGarments()" class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">Pack Garments</button>
+
+                    <div
+                        class="flex items-center justify-end space-x-3 px-6 py-4 border-t border-slate-200 bg-slate-50 rounded-b-xl">
+                        <button onclick="closePackingModal()"
+                            class="px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-800 transition-colors">Cancel</button>
+                        <button onclick="packGarments()"
+                            class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">Pack
+                            Garments</button>
                     </div>
                 </div>
             </div>
@@ -431,28 +556,35 @@
         <div class="fixed inset-0 bg-black/50 transition-opacity" onclick="closeCartonModal()"></div>
         <div class="fixed inset-0 overflow-y-auto">
             <div class="flex min-h-full items-center justify-center p-4">
-                <div class="relative bg-white rounded-xl shadow-xl w-full max-w-3xl transform transition-all opacity-0 scale-95" id="cartonModalContent">
+                <div class="relative bg-white rounded-xl shadow-xl w-full max-w-3xl transform transition-all opacity-0 scale-95"
+                    id="cartonModalContent">
                     <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
                         <h2 class="text-xl font-semibold text-slate-900">Create Carton</h2>
-                        <button onclick="closeCartonModal()" class="text-slate-400 hover:text-slate-500 transition-colors">
+                        <button onclick="closeCartonModal()"
+                            class="text-slate-400 hover:text-slate-500 transition-colors">
                             <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12" />
                             </svg>
                         </button>
                     </div>
-                    
+
                     <div class="px-6 py-4 max-h-[calc(100vh-200px)] overflow-y-auto">
                         <form id="cartonForm" onsubmit="event.preventDefault();" class="space-y-4">
                             <div>
                                 <label class="block text-sm font-medium text-slate-700 mb-1">PO Number *</label>
-                                <select id="cartonPO" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required>
+                                <select id="cartonPO"
+                                    class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                    required>
                                     <option value="">Select PO</option>
                                 </select>
                             </div>
 
                             <div>
                                 <label class="block text-sm font-medium text-slate-700 mb-1">Bundles *</label>
-                                <select id="cartonBundles" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" multiple size="5" required>
+                                <select id="cartonBundles"
+                                    class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                    multiple size="5" required>
                                     <option value="">Select Bundles</option>
                                 </select>
                                 <p class="text-xs text-slate-500 mt-1">Hold Ctrl/Cmd to select multiple bundles</p>
@@ -460,39 +592,56 @@
 
                             <div>
                                 <label class="block text-sm font-medium text-slate-700 mb-1">Size Ratio (JSON) *</label>
-                                <textarea id="sizeRatio" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent font-mono text-sm" rows="3" placeholder='{"S": 10, "M": 20, "L": 15, "XL": 5}' required></textarea>
+                                <textarea id="sizeRatio"
+                                    class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent font-mono text-sm"
+                                    rows="3" placeholder='{"S": 10, "M": 20, "L": 15, "XL": 5}' required></textarea>
                             </div>
 
                             <div class="grid grid-cols-2 gap-4">
                                 <div>
                                     <label class="block text-sm font-medium text-slate-700 mb-1">Quantity *</label>
-                                    <input type="number" id="cartonQty" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" min="1" required>
+                                    <input type="number" id="cartonQty"
+                                        class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                        min="1" required>
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-medium text-slate-700 mb-1">Gross Weight (kg) *</label>
-                                    <input type="number" id="grossWeight" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" step="0.1" min="0" required>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Gross Weight (kg)
+                                        *</label>
+                                    <input type="number" id="grossWeight"
+                                        class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                        step="0.1" min="0" required>
                                 </div>
                             </div>
 
                             <div class="grid grid-cols-2 gap-4">
                                 <div>
                                     <label class="block text-sm font-medium text-slate-700 mb-1">Net Weight (kg)</label>
-                                    <input type="number" id="netWeight" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" step="0.1" min="0">
+                                    <input type="number" id="netWeight"
+                                        class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                        step="0.1" min="0">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-medium text-slate-700 mb-1">Carton Dimensions</label>
-                                    <input type="text" id="dimensions" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" placeholder="e.g., 50x40x30">
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Carton
+                                        Dimensions</label>
+                                    <input type="text" id="dimensions"
+                                        class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                        placeholder="e.g., 50x40x30">
                                 </div>
                             </div>
 
                             <div class="grid grid-cols-2 gap-4">
                                 <div>
-                                    <label class="block text-sm font-medium text-slate-700 mb-1">Packing Slip Qty *</label>
-                                    <input type="number" id="packingSlipQty" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" min="1" required>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Packing Slip Qty
+                                        *</label>
+                                    <input type="number" id="packingSlipQty"
+                                        class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                        min="1" required>
                                 </div>
                                 <div>
                                     <label class="block text-sm font-medium text-slate-700 mb-1">Shade Sorting *</label>
-                                    <select id="shadeSorting" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required>
+                                    <select id="shadeSorting"
+                                        class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                        required>
                                         <option value="SOLID">Solid (Single Shade)</option>
                                         <option value="MIXED">Mixed Shades</option>
                                     </select>
@@ -502,19 +651,28 @@
                             <div class="grid grid-cols-2 gap-4">
                                 <div>
                                     <label class="block text-sm font-medium text-slate-700 mb-1">Sealed By</label>
-                                    <input type="text" id="sealedBy" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" value="PACK-001">
+                                    <input type="text" id="sealedBy"
+                                        class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                        value="PACK-001">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-medium text-slate-700 mb-1">Total Cartons (for PO)</label>
-                                    <input type="number" id="totalCartons" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" min="1" value="10">
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Total Cartons (for
+                                        PO)</label>
+                                    <input type="number" id="totalCartons"
+                                        class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                        min="1" value="10">
                                 </div>
                             </div>
                         </form>
                     </div>
-                    
-                    <div class="flex items-center justify-end space-x-3 px-6 py-4 border-t border-slate-200 bg-slate-50 rounded-b-xl">
-                        <button onclick="closeCartonModal()" class="px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-800 transition-colors">Cancel</button>
-                        <button onclick="createCarton()" class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">Create Carton</button>
+
+                    <div
+                        class="flex items-center justify-end space-x-3 px-6 py-4 border-t border-slate-200 bg-slate-50 rounded-b-xl">
+                        <button onclick="closeCartonModal()"
+                            class="px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-800 transition-colors">Cancel</button>
+                        <button onclick="createCarton()"
+                            class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">Create
+                            Carton</button>
                     </div>
                 </div>
             </div>
@@ -526,64 +684,166 @@
         <div class="fixed inset-0 bg-black/50 transition-opacity" onclick="closeBoxAuditModal()"></div>
         <div class="fixed inset-0 overflow-y-auto">
             <div class="flex min-h-full items-center justify-center p-4">
-                <div class="relative bg-white rounded-xl shadow-xl w-full max-w-2xl transform transition-all opacity-0 scale-95" id="boxAuditModalContent">
+                <div class="relative bg-white rounded-xl shadow-xl w-full max-w-2xl transform transition-all opacity-0 scale-95"
+                    id="boxAuditModalContent">
                     <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
                         <h2 class="text-xl font-semibold text-slate-900">Box Audit</h2>
-                        <button onclick="closeBoxAuditModal()" class="text-slate-400 hover:text-slate-500 transition-colors">
+                        <button onclick="closeBoxAuditModal()"
+                            class="text-slate-400 hover:text-slate-500 transition-colors">
                             <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12" />
                             </svg>
                         </button>
                     </div>
-                    
+
                     <div class="px-6 py-4">
                         <form id="boxAuditForm" onsubmit="event.preventDefault();" class="space-y-4">
                             <div>
                                 <label class="block text-sm font-medium text-slate-700 mb-1">Carton *</label>
-                                <select id="auditCarton" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required>
+                                <select id="auditCarton"
+                                    class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                    required>
                                     <option value="">Select Carton</option>
                                 </select>
                             </div>
 
                             <div class="bg-slate-50 p-4 rounded-lg space-y-3">
                                 <div class="flex items-center space-x-2">
-                                    <input type="checkbox" id="markingVerified" class="h-4 w-4 text-indigo-600 border-slate-200 rounded focus:ring-indigo-500">
-                                    <label for="markingVerified" class="text-sm text-slate-700">Carton Marking Verified</label>
+                                    <input type="checkbox" id="markingVerified"
+                                        class="h-4 w-4 text-indigo-600 border-slate-200 rounded focus:ring-indigo-500">
+                                    <label for="markingVerified" class="text-sm text-slate-700">Carton Marking
+                                        Verified</label>
                                 </div>
 
                                 <div class="flex items-center space-x-2">
-                                    <input type="checkbox" id="dropTestPassed" class="h-4 w-4 text-indigo-600 border-slate-200 rounded focus:ring-indigo-500">
+                                    <input type="checkbox" id="dropTestPassed"
+                                        class="h-4 w-4 text-indigo-600 border-slate-200 rounded focus:ring-indigo-500">
                                     <label for="dropTestPassed" class="text-sm text-slate-700">Drop Test Passed</label>
                                 </div>
 
                                 <div class="flex items-center space-x-2">
-                                    <input type="checkbox" id="poSpecMatch" class="h-4 w-4 text-indigo-600 border-slate-200 rounded focus:ring-indigo-500">
-                                    <label for="poSpecMatch" class="text-sm text-slate-700">PO Specification Match</label>
+                                    <input type="checkbox" id="poSpecMatch"
+                                        class="h-4 w-4 text-indigo-600 border-slate-200 rounded focus:ring-indigo-500">
+                                    <label for="poSpecMatch" class="text-sm text-slate-700">PO Specification
+                                        Match</label>
                                 </div>
                             </div>
 
                             <div>
-                                <label class="block text-sm font-medium text-slate-700 mb-1">Shade Sorting Verified</label>
-                                <input type="text" id="shadeVerified" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" placeholder="e.g., SOLID">
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Shade Sorting
+                                    Verified</label>
+                                <input type="text" id="shadeVerified"
+                                    class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                    placeholder="e.g., SOLID">
                             </div>
 
                             <div>
                                 <label class="block text-sm font-medium text-slate-700 mb-1">Drop Test Report</label>
-                                <textarea id="dropTestReport" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" rows="2"></textarea>
+                                <textarea id="dropTestReport"
+                                    class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                    rows="2"></textarea>
                             </div>
 
                             <div>
                                 <label class="block text-sm font-medium text-slate-700 mb-1">Auditor ID</label>
-                                <input type="text" id="auditorId" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" value="AUDIT-001">
+                                <input type="text" id="auditorId"
+                                    class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                    value="AUDIT-001">
                             </div>
                         </form>
                     </div>
-                    
-                    <div class="flex items-center justify-end space-x-3 px-6 py-4 border-t border-slate-200 bg-slate-50 rounded-b-xl">
-                        <button onclick="closeBoxAuditModal()" class="px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-800 transition-colors">Cancel</button>
-                        <button onclick="submitBoxAudit()" class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">Submit Audit</button>
+
+                    <div
+                        class="flex items-center justify-end space-x-3 px-6 py-4 border-t border-slate-200 bg-slate-50 rounded-b-xl">
+                        <button onclick="closeBoxAuditModal()"
+                            class="px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-800 transition-colors">Cancel</button>
+                        <button onclick="submitBoxAudit()"
+                            class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">Submit
+                            Audit</button>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Assistant FAB -->
+    <div class="fixed bottom-6 right-6 z-50">
+        <!-- FAB Button -->
+        <button id="aiFabButton" onclick="toggleAIAssistant()"
+            class="w-14 h-14 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full shadow-lg flex items-center justify-center transition-all duration-300 transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+            <svg id="fabIcon" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+            </svg>
+        </button>
+
+        <!-- Assistant Panel -->
+        <div id="aiAssistantPanel"
+            class="absolute bottom-16 right-0 w-96 bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden hidden transition-all duration-300 transform origin-bottom-right scale-95 opacity-0">
+            <!-- Header -->
+            <div class="bg-indigo-600 px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <div class="h-8 w-8 bg-white/20 rounded-lg flex items-center justify-center">
+                        <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-white font-semibold">AI Assistant</h3>
+                        <p class="text-indigo-100 text-xs">How can I help you today?</p>
+                    </div>
+                </div>
+                <button onclick="toggleAIAssistant()" class="text-white/80 hover:text-white transition-colors">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Chat Area -->
+            <div class="h-96 overflow-y-auto p-4 bg-slate-50" id="aiChatMessages">
+                <div class="flex items-start space-x-2 mb-4">
+                    <div class="h-6 w-6 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0">
+                        <svg class="h-4 w-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <div class="flex-1 bg-white rounded-lg p-3 shadow-sm">
+                        <p class="text-sm text-slate-600" id="aiWelcomeMessage">Hi! I'm your AI assistant. I can help
+                            you with this module. What would you like to know?</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Suggested Questions -->
+            <div class="px-4 py-2 border-t border-slate-200 bg-white">
+                <p class="text-xs font-medium text-slate-500 mb-2">Suggested questions:</p>
+                <div class="flex flex-wrap gap-2" id="aiSuggestedQuestions"></div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="p-4 border-t border-slate-200 bg-white">
+                <div class="flex items-center space-x-2">
+                    <input type="text" id="aiUserInput" placeholder="Type your question..."
+                        class="flex-1 px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        onkeypress="handleAIKeyPress(event)">
+                    <button onclick="sendAIMessage()"
+                        class="p-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="px-4 py-2 bg-slate-50 border-t border-slate-200">
+                <p class="text-xs text-slate-400 text-center">AI Assistant (Mockup) - For demonstration only</p>
             </div>
         </div>
     </div>
@@ -591,4 +851,5 @@
     <script src="js/api.js"></script>
     <script src="js/packing.js"></script>
 </body>
+
 </html>
