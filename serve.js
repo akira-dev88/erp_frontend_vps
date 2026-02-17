@@ -1,7 +1,7 @@
 const express = require('express');
 const path = require('path');
 const app = express();
-const port = 5001;
+const port = 3006;
 
 // Serve static files from current directory
 app.use(express.static(__dirname));
